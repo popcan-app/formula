@@ -74,7 +74,7 @@ The cheap, deterministic ones: CFG-MISSING, CFG-INVALID, CFG-UNUSED-ALLOW, RULES
 
 "`go.work` is never committed" cannot be checked without git, and an uncommitted `go.work` from `make work` must not fail `make check` locally. The check therefore requires `.gitignore` to list `go.work` and `go.work.sum`, and forbids local-path `replace` directives.
 
-## 19. testdata is never walked (2026-12-04)
+## 19. testdata is never walked (2026-12-04, superseded by 26)
 
 Go ignores `testdata/`, and fixtures there must be free to break the rules (formula's own fixture repositories do). The walk skips it like `node_modules`, `.git`, `dist` and `storybook-static`.
 
@@ -101,3 +101,7 @@ formula parses untrusted repositories, so `[checks] fuzz` stays on: `FuzzParse` 
 ## 25. Templates follow label, the first TypeScript repository (2026-12-04)
 
 The TypeScript templates take what label proved: `tsconfig.base.json` with project references (`composite`, `emitDeclarationOnly`, `tsc -b`) instead of `noEmit`; oxfmt ignores `bun.lock`, the synced `docs/RULES.md` and `storybook-static/`, which STYLE-7 now names. The `formula` target of every Makefile template fails with a message naming `FORMULA_DIR` when neither an installed `formula` nor the sibling checkout exists, instead of a bare mise or Go error.
+
+## 26. The walk skips only what no toolchain compiles (2026-12-04)
+
+Supersedes 19. Skipping `dist` and `testdata` at any depth let `internal/dist/*.go` (compiled by Go) and `packages/*/src/testdata/*.ts` (compiled by TypeScript) bypass SEC-UNSAFE and MOD-DOCS. `dist` and `storybook-static` are now skipped only as build output (root, or beside a `package.json`); `testdata` only where Go ignores it and TypeScript does not reach (not beside a `package.json`, not below `src`). Every symlink is a `REPO-READ` finding, since Go and bundlers follow symlinked sources that formula never reads; a repository that needs one excuses it per path.

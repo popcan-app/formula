@@ -16,9 +16,10 @@ const (
 )
 
 var (
-	publishStep  = regexp.MustCompile(`\b(?:npm|bun|pnpm|yarn)\s+publish\b|\bnpm\s+pack\b`)
-	licenseFiles = []string{"LICENSE", "LICENSE.md", "LICENSE.txt", "LICENSE-MIT", "LICENSE-APACHE", "COPYING", "COPYING.md"}
-	licenseText  = map[string][]string{
+	publishStep = regexp.MustCompile(`\b(?:npm|bun|pnpm|yarn)\s+publish\b|\bnpm\s+pack\b`)
+	licenseFile = regexp.MustCompile(`(?i)^(?:licen[cs]e|copying)(?:[.-].*)?$`)
+	mainLicense = regexp.MustCompile(`(?i)^licen[cs]e(?:\.md|\.txt)?$`)
+	licenseText = map[string][]string{
 		"Apache-2.0": {"Apache License", "Version 2.0"},
 		"MIT":        {"Permission is hereby granted"},
 	}
@@ -70,9 +71,9 @@ func (c *ctx) checkLicense(m manifests) {
 		return
 	}
 	var present []string
-	for _, f := range licenseFiles {
-		if c.r.Kind(f) != repo.None {
-			present = append(present, f)
+	for _, e := range c.r.Children(".") {
+		if licenseFile.MatchString(e.Path) {
+			present = append(present, e.Path)
 		}
 	}
 	want := "UNLICENSED"
@@ -96,8 +97,8 @@ func (c *ctx) checkLicense(m manifests) {
 
 func (c *ctx) checkPublicLicense(present []string) {
 	main := ""
-	for _, f := range []string{"LICENSE", "LICENSE.md", "LICENSE.txt"} {
-		if slices.Contains(present, f) {
+	for _, f := range present {
+		if mainLicense.MatchString(f) {
 			main = f
 			break
 		}

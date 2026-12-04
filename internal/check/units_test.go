@@ -51,6 +51,7 @@ func TestScanScript(t *testing.T) {
 		{"method named eval", "obj.eval(s); myeval(s)", nil},
 		{"new Function", "new Function('a', 'b')", []string{"1 calls new Function"}},
 		{"innerHTML assignment", "el.innerHTML = s\nel.outerHTML += s", []string{"1 assigns innerHTML or outerHTML", "2 assigns innerHTML or outerHTML"}},
+		{"innerHTML logical assignment", "el.innerHTML ??= s\nel.innerHTML ||= s\nel.outerHTML &&= s", []string{"1 assigns innerHTML or outerHTML", "2 assigns innerHTML or outerHTML", "3 assigns innerHTML or outerHTML"}},
 		{"innerHTML comparison", "if (el.innerHTML == s) {}\nif (el.innerHTML === s) {}", nil},
 		{"insertAdjacentHTML", "el.insertAdjacentHTML('beforeend', s)", []string{"1 calls insertAdjacentHTML"}},
 		{"document.write", "document.writeln(s)", []string{"1 calls document.write"}},
@@ -113,6 +114,11 @@ func TestCheckDockerfile(t *testing.T) {
 		{"uid zero", "FROM scratch\nUSER 0:0\n", []string{"1 the final stage runs as root (no USER, or USER root)"}},
 		{"platform flag and continuation", "FROM --platform=$BUILDPLATFORM \\\n  golang:1.27" + d + " \\\n  AS b\nUSER x\n", nil},
 		{"lowercase and comments", "# comment\nfrom alpine" + d + " as base\n# another\nuser nobody\n", nil},
+		{"platform stages", "FROM a" + d + " AS w-amd64\nFROM b" + d + " AS w-arm64\nFROM w-${TARGETARCH} AS w\nFROM scratch\nUSER 1\n", nil},
+		{"platform image", "FROM img-${TARGETARCH}:1\nUSER 1\n", []string{"1 FROM img-amd64:1 is not pinned by @sha256 digest", "1 FROM img-arm64:1 is not pinned by @sha256 digest"}},
+		{"platform stage missing", "FROM a" + d + " AS w-amd64\nFROM w-${TARGETARCH}\nUSER 1\n", []string{"2 FROM w-arm64 is not pinned by @sha256 digest"}},
+		{"arg default from arg", "ARG A=alpine" + d + "\nARG B=${A}\nFROM ${B}\nUSER 1\n", nil},
+		{"stage arg does not leak", "ARG BASE=alpine" + d + "\nFROM $BASE AS one\nARG BASE=debian:12\nFROM $BASE\nUSER 1\n", nil},
 		{"empty", "", nil},
 	}
 	for _, tt := range tests {
@@ -167,6 +173,11 @@ func TestMakefileRunsFormula(t *testing.T) {
 		{"formula sync is not check", "check:\n\tformula sync .\n", false},
 		{"other target", "check:\n\tgo test ./...\nrules:\n\tformula check .\n", false},
 		{"comment", "check:\n# formula check .\n\tgo test\n", false},
+		{"commented recipe", "check:\n\t# formula check .\n\ttrue\n", false},
+		{"silent commented recipe", "check:\n\t@# formula check .\n", false},
+		{"echo", "check:\n\t@echo \"run formula check\"\n\techo formula check\n", false},
+		{"trailing comment", "check:\n\ttrue # formula check .\n", false},
+		{"template", "check: formula\nformula:\n\t@if command -v formula >/dev/null 2>&1; then formula check \"$(CURDIR)\"; \\\n\telif [ -f x ]; then mise exec -C x -- go run ./cmd/formula check \"$(CURDIR)\"; \\\n\telse echo \"formula: missing\" >&2; exit 1; fi\n", true},
 		{"prerequisite cycle", "check: a\na: check\n", false},
 	}
 	for _, tt := range tests {

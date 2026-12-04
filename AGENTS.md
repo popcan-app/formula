@@ -16,7 +16,7 @@ Status: rules v1, registry, templates, shared scripts and the CLI (`check`, `syn
 - `formula.go`: the root package, embedding the three above
 - `cmd/formula`: the CLI, the only composition root
 - `internal/check`: the checks; `internal/install`: `formula sync`; `internal/config`: `formula.toml` and the registry; `internal/repo`: the bounded, symlink-free repository view; `internal/lex`: comment and string blanking for TypeScript and CSS
-- `testdata/` beside each package: fixtures (never walked by `formula check`)
+- `testdata/` beside each package: fixtures (not walked by `formula check` outside TypeScript trees)
 
 Go module `github.com/popcan-app/formula`.
 

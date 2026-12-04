@@ -147,6 +147,9 @@ var (
 	makeTarget    = regexp.MustCompile(`^([A-Za-z0-9_./%-]+(?:\s+[A-Za-z0-9_./%-]+)*)\s*::?\s*([^=].*)?$`)
 	makeRef       = regexp.MustCompile(`\$[({]([A-Za-z_][A-Za-z0-9_]*)[)}]`)
 	formulaInvoke = regexp.MustCompile(`(?:\bformula|cmd/formula)\b[^;&|]*\bcheck\b`)
+	shellQuoted   = regexp.MustCompile(`"(?:[^"\\]|\\.)*"|'[^']*'`)
+	shellSplit    = regexp.MustCompile(`&&|\|\||[;|\n]`)
+	shellKeyword  = regexp.MustCompile(`^(?:(?:then|else|do|if|while|until|elif|!)\s+)+`)
 )
 
 type makefile struct {
@@ -167,8 +170,12 @@ func ParseMakefile(src string) makefile {
 		line := pending + raw
 		pending = ""
 		if strings.HasPrefix(line, "\t") {
+			r := strings.TrimSpace(line)
+			if strings.HasPrefix(strings.TrimLeft(r, "@-+ \t"), "#") {
+				continue
+			}
 			for _, t := range current {
-				m.recipes[t] = append(m.recipes[t], strings.TrimSpace(line))
+				m.recipes[t] = append(m.recipes[t], r)
 			}
 			continue
 		}
@@ -232,11 +239,32 @@ func (m makefile) RunsFormula(target string) bool {
 		}
 		seen[t] = true
 		for _, line := range m.recipes[t] {
-			if formulaInvoke.MatchString(m.expand(line)) {
+			if invokesFormula(m.expand(line)) {
 				return true
 			}
 		}
 		queue = append(queue, m.prereqs[t]...)
+	}
+	return false
+}
+
+func invokesFormula(line string) bool {
+	line = shellQuoted.ReplaceAllString(line, `""`)
+	if i := strings.Index(line, " #"); i >= 0 {
+		line = line[:i]
+	}
+	for _, cmd := range shellSplit.Split(line, -1) {
+		cmd = shellKeyword.ReplaceAllString(strings.TrimSpace(strings.TrimLeft(cmd, "@-+ \t")), "")
+		if strings.HasPrefix(cmd, "#") {
+			break
+		}
+		word, _, _ := strings.Cut(cmd, " ")
+		if word == "echo" || word == "printf" || word == ":" {
+			continue
+		}
+		if formulaInvoke.MatchString(cmd) {
+			return true
+		}
 	}
 	return false
 }

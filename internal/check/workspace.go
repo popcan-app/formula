@@ -1,6 +1,8 @@
 package check
 
 import (
+	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -14,6 +16,7 @@ type RepoStatus struct {
 	State    string  `json:"state"`
 	Errors   int     `json:"errors"`
 	Warnings int     `json:"warnings"`
+	Note     string  `json:"note,omitempty"`
 	Report   *Report `json:"report,omitempty"`
 }
 
@@ -39,27 +42,43 @@ func Workspace(dir string, a Assets) (WorkspaceReport, error) {
 	seen := map[string]bool{}
 	for _, de := range list {
 		name := de.Name()
-		if !de.IsDir() || strings.HasPrefix(name, ".") {
+		if strings.HasPrefix(name, ".") {
 			continue
 		}
+		e, registered := a.Registry.Repos[name]
+		st := RepoStatus{Name: name, Status: "unregistered", State: "failing"}
+		if registered {
+			st.Status, st.Stack = e.Status, e.Stack
+			seen[name] = true
+		}
 		sub := filepath.Join(abs, name)
-		_, registered := a.Registry.Repos[name]
-		if _, err := os.Lstat(filepath.Join(sub, ConfigFile)); err != nil && !registered {
+		if de.Type()&fs.ModeSymlink != 0 {
+			st.Note = "symlink, not followed"
+			w.Repos = append(w.Repos, st)
+			continue
+		}
+		if !de.IsDir() {
+			continue
+		}
+		_, cfgErr := os.Lstat(filepath.Join(sub, ConfigFile))
+		_, gitErr := os.Lstat(filepath.Join(sub, ".git"))
+		if !registered && cfgErr != nil {
+			if gitErr == nil {
+				st.Note = "a repository the registry does not list"
+				w.Repos = append(w.Repos, st)
+			}
 			continue
 		}
 		rep, err := Run(sub, a)
 		if err != nil {
 			return WorkspaceReport{}, err
 		}
-		seen[rep.Repo] = true
-		st := RepoStatus{Name: rep.Repo, State: "passing", Errors: rep.Errors, Warnings: rep.Warnings, Report: &rep}
-		if e, ok := a.Registry.Repos[rep.Repo]; ok {
-			st.Status, st.Stack = e.Status, e.Stack
-		} else {
-			st.Status = "unregistered"
-		}
-		if rep.Errors > 0 {
-			st.State = "failing"
+		st.Errors, st.Warnings, st.Report = rep.Errors, rep.Warnings, &rep
+		switch {
+		case rep.Repo != name:
+			st.Note = fmt.Sprintf("formula.toml names %s, directory is %s", rep.Repo, name)
+		case registered && rep.Errors == 0:
+			st.State = "passing"
 		}
 		w.Repos = append(w.Repos, st)
 	}

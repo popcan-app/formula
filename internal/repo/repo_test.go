@@ -21,6 +21,13 @@ func setup(t *testing.T) (string, string) {
 		"pkg/testdata/fixture.go":   "f",
 		"big.bin":                   strings.Repeat("z", 100),
 		"deep/dist-not-skipped/c.x": "c",
+		"internal/dist/d.go":        "d",
+		"web/package.json":          "{}",
+		"web/dist/app.js":           "w",
+		"web/testdata/t.ts":         "t",
+		"web/src/testdata/u.ts":     "u",
+		"apps/x/storybook-static/i": "i",
+		"apps/x/package.json":       "{}",
 	}
 	for p, c := range files {
 		full := filepath.Join(dir, p)
@@ -53,7 +60,7 @@ func TestWalk(t *testing.T) {
 	for _, f := range r.Files() {
 		files = append(files, f.Path)
 	}
-	want := "a.txt big.bin deep/dist-not-skipped/c.x sub/b.txt"
+	want := "a.txt apps/x/package.json big.bin deep/dist-not-skipped/c.x internal/dist/d.go sub/b.txt web/package.json web/src/testdata/u.ts web/testdata/t.ts"
 	if got := strings.Join(files, " "); got != want {
 		t.Errorf("files = %q, want %q", got, want)
 	}
@@ -76,8 +83,12 @@ func TestWalk(t *testing.T) {
 			t.Errorf("Kind(%q) = %v, want %v", tt.path, got, tt.want)
 		}
 	}
-	if len(r.Problems) != 0 {
-		t.Errorf("problems: %v", r.Problems)
+	var problems []string
+	for _, p := range r.Problems {
+		problems = append(problems, p.Path+": "+p.Message)
+	}
+	if got, want := strings.Join(problems, "; "), "link.txt: is a symlink, not followed; linkdir: is a symlink, not followed; sub/rel: is a symlink, not followed"; got != want {
+		t.Errorf("problems = %q, want %q", got, want)
 	}
 	var children []string
 	for _, e := range r.Children("sub") {

@@ -1,0 +1,8 @@
+repo walk: 6 errors, 1 warnings
+error LIC-FILES License.md: a private repository carries no license file
+error MOD-DOCS internal/dist: Go package without README.md
+error REPO-READ packages/ui/src/a.ts: is a symlink, not followed
+error REPO-READ pkg/x.go: is a symlink, not followed
+error SEC-UNSAFE internal/dist/d.go: line 3 imports "unsafe"
+error SEC-UNSAFE packages/ui/src/testdata/x.ts: line 1 calls eval
+warning TEST-PRESENT internal/dist: Go package without a _test.go

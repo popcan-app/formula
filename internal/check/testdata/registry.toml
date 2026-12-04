@@ -52,3 +52,9 @@ stack = "image"
 visibility = "public"
 license = "Apache-2.0"
 deps = []
+
+[repos.walk]
+status = "active"
+stack = "go"
+visibility = "private"
+deps = []

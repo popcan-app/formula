@@ -60,6 +60,7 @@ func TestRepos(t *testing.T) {
 		{"image", "img", true},
 		{"invalid", "invalid", true},
 		{"unnamed", "unnamed", false},
+		{"walk", "walk", true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.dir, func(t *testing.T) {
@@ -163,5 +164,47 @@ func TestCatalog(t *testing.T) {
 		if !seen[id] || Excusable(id) {
 			t.Errorf("%s must be a known, non-excusable check", id)
 		}
+	}
+}
+
+func TestWorkspace(t *testing.T) {
+	a := testAssets(t)
+	dir := t.TempDir()
+	for p, c := range map[string]string{"foo/formula.toml": "[repo]\nname = \"label\"\n", "dev/.git/HEAD": "ref", "notes/a.txt": "a"} {
+		full := filepath.Join(dir, p)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(c), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink(filepath.Join(dir, "foo"), filepath.Join(dir, "goodts")); err != nil {
+		t.Fatal(err)
+	}
+	w, err := Workspace(dir, a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, r := range w.Repos {
+		got[r.Name] = r.Status + " " + r.State + " " + r.Note
+	}
+	want := map[string]string{
+		"dev":    "unregistered failing a repository the registry does not list",
+		"foo":    "unregistered failing formula.toml names label, directory is foo",
+		"goodts": "active failing symlink, not followed",
+		"label":  "active missing ",
+	}
+	for name, w := range want {
+		if got[name] != w {
+			t.Errorf("%s = %q, want %q", name, got[name], w)
+		}
+	}
+	if _, ok := got["notes"]; ok {
+		t.Errorf("notes listed: %q", got["notes"])
+	}
+	if !w.Failed() {
+		t.Error("workspace passes")
 	}
 }

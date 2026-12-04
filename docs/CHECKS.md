@@ -13,7 +13,7 @@ reason = "sqlc output, documented in internal/db/README.md"
 
 An entry needs a non-empty reason and a clean relative path; an unknown check id makes `formula.toml` invalid. Findings without a path (the repository as a whole) are covered only by `path = "."`. `SEC-UNSAFE` is excused only by `unsafe-allowlist.txt` (EXC-2) and `CFG-INVALID` only by correcting `formula.toml`; an `[[allow]]` for either is ignored and reported as `CFG-INVALID`.
 
-**What formula reads.** It walks the repository breadth-first, sorted by name, without following a symlink and without reading outside the repository (Go's `os.Root`). It skips `.git`, `node_modules`, `dist`, `storybook-static` and `testdata` directories at any depth (Go ignores `testdata` too, and fixtures there are allowed to break the rules). The walk stops at 200 000 entries or 64 levels; a file is read only up to 4 MiB, manifests and `formula.toml` up to 1 MiB. Everything is resolved lexically: siblings are named, never opened.
+**What formula reads.** It walks the repository breadth-first, sorted by name, without following a symlink and without reading outside the repository (Go's `os.Root`). It skips `.git` and `node_modules` at any depth; `dist` and `storybook-static` only at the root or directly in a directory with a `package.json` (build output); `testdata` at the root and wherever Go would ignore it, but not directly in a directory with a `package.json` or anywhere below a `src` directory, where TypeScript tooling compiles it. Every symlink in the walked tree is a `REPO-READ` finding (never followed), so a symlinked source file cannot slip past the checks. The walk stops at 200 000 entries or 64 levels; a file is read only up to 4 MiB, manifests and `formula.toml` up to 1 MiB. Everything is resolved lexically: siblings are named, never opened.
 
 | Id | Severity | Rule |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ A file `scripts/check-fast.sh`, `scripts/fuzz.sh` or `scripts/siblings-refs.sh` 
 
 ## SHARED-GATE (error)
 
-The root has no `Makefile` (or `GNUmakefile`), the Makefile has no `check` target, or neither the `check` recipe nor the recipe of any target it depends on (followed transitively) runs `formula ... check` or `cmd/formula ... check`. Recipes are read with line continuations joined, `#` comments dropped and `$(VAR)`/`${VAR}` expanded from the Makefile's own variable assignments, so `FORMULA ?= go run ./cmd/formula` with `$(FORMULA) check "$(CURDIR)"` passes. A guarded recipe (an installed `formula`, else the checkout beside the repository) passes. Whether CI runs `make check` is review. **Fix:** copy the `formula` target of `templates/Makefile-go`, `Makefile-ts` or `Makefile-image`.
+The root has no `Makefile` (or `GNUmakefile`), the Makefile has no `check` target, or neither the `check` recipe nor the recipe of any target it depends on (followed transitively) runs `formula ... check` or `cmd/formula ... check`. Recipes are read with line continuations joined, `#` comments dropped (Makefile comments, commented recipe lines and trailing shell comments), quoted strings ignored, `echo`/`printf` commands skipped and `$(VAR)`/`${VAR}` expanded from the Makefile's own variable assignments, so `FORMULA ?= go run ./cmd/formula` with `$(FORMULA) check "$(CURDIR)"` passes. A guarded recipe (an installed `formula`, else the checkout beside the repository) passes. Whether CI runs `make check` is review. **Fix:** copy the `formula` target of `templates/Makefile-go`, `Makefile-ts` or `Makefile-image`.
 
 ## MOD-MANIFEST (error)
 
@@ -89,7 +89,7 @@ A `package.json` anywhere in the tree lacks `"private": true` or has `publishCon
 
 ## LIC-FILES (error)
 
-Skipped when the repository is not in the registry. Private: any of `LICENSE`, `LICENSE.md`, `LICENSE.txt`, `LICENSE-MIT`, `LICENSE-APACHE`, `COPYING`, `COPYING.md` exists at the root; a `package.json` has no `license` or one other than `UNLICENSED`. Public: no `LICENSE` (`.md`, `.txt`) at the root, or it does not read as the registry's licence (`Apache-2.0`: "Apache License" and "Version 2.0"; `MIT`: "Permission is hereby granted"; other licences are not inspected); a `package.json` whose `license` is not the registry's; a repository whose stack is `image` has no `NOTICE`. **Fix:** remove the licence file or add the official text; set `license` in every `package.json`; write `NOTICE`.
+Skipped when the repository is not in the registry. Private: a root file named `LICENSE`, `LICENCE` or `COPYING`, alone or followed by `.` or `-` and anything (case-insensitive: `License.md`, `licence-mit`, `COPYING.txt`), exists; a `package.json` has no `license` or one other than `UNLICENSED`. Public: no `LICENSE` or `LICENCE` (`.md`, `.txt`, any case) at the root, or it does not read as the registry's licence (`Apache-2.0`: "Apache License" and "Version 2.0"; `MIT`: "Permission is hereby granted"; other licences are not inspected); a `package.json` whose `license` is not the registry's; a repository whose stack is `image` has no `NOTICE`. **Fix:** remove the licence file or add the official text; set `license` in every `package.json`; write `NOTICE`.
 
 ## DEP-DIRECTION (error)
 
@@ -107,7 +107,7 @@ In a repository with any `go.mod`: the root `.gitignore` does not list `go.work`
 
 ## IMG-PIN (error)
 
-Every `Dockerfile`, `Containerfile`, `*.Dockerfile`, `*.containerfile`, `Dockerfile.*` and `Containerfile.*` of the tree is parsed: line continuations (including a `# escape=` directive) joined, comments dropped, instructions case-insensitive. Each `FROM` image, after flags such as `--platform` and with `$VAR`, `${VAR}` and `${VAR:-default}` resolved from the file's `ARG` defaults, must be `scratch`, an earlier stage name, or end in `@sha256:` and 64 lowercase hex digits. A `FROM` whose build argument has no default cannot be verified and is reported. Downloaded artifacts (IMG-1, IMG-3) are review. **Fix:** pin as `name:tag@sha256:<digest>` (`docker buildx imagetools inspect name:tag` prints it).
+Every `Dockerfile`, `Containerfile`, `*.Dockerfile`, `*.containerfile`, `Dockerfile.*` and `Containerfile.*` of the tree is parsed: line continuations (including a `# escape=` directive) joined, comments dropped, instructions case-insensitive. Each `FROM` image, after flags such as `--platform` and with `$VAR`, `${VAR}` and `${VAR:-default}` resolved from the global `ARG` defaults (those before the first `FROM`, each expanded against the ones above it; an `ARG` inside a stage never reaches a `FROM`), must be `scratch`, an earlier stage name, or end in `@sha256:` and 64 lowercase hex digits. The automatic platform arguments (`TARGETARCH`, `TARGETOS`, `TARGETPLATFORM`, `BUILDARCH`, …) are expanded for both linux/amd64 and linux/arm64, and every expansion must pass, so `FROM redroid-${TARGETARCH} AS redroid` passes when both `redroid-amd64` and `redroid-arm64` are stages. A `FROM` whose build argument has no default cannot be verified and is reported. Downloaded artifacts (IMG-1, IMG-3) are review. **Fix:** pin as `name:tag@sha256:<digest>` (`docker buildx imagetools inspect name:tag` prints it).
 
 ## IMG-ROOT (warning)
 
@@ -118,7 +118,7 @@ The final stage of a Dockerfile has no `USER`, or its last `USER` is `root`, `0`
 In a file not listed in `unsafe-allowlist.txt`:
 
 - `.go`: an import of `"unsafe"` or `"C"` (single or grouped) and a `//go:linkname` comment, found with `go/scanner`, so strings and other comments neither hide nor fake a match;
-- `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs` (declaration files aside): `dangerouslySetInnerHTML`, a call of `eval(` that is not a method, `new Function(`, an assignment (`=` or `+=`) to `.innerHTML` or `.outerHTML`, `.insertAdjacentHTML(` and `document.write(`/`writeln(`, after a small lexer blanked comments, strings, template text (not `${}` expressions) and regular expression literals.
+- `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs` (declaration files aside): `dangerouslySetInnerHTML`, a call of `eval(` that is not a method, `new Function(`, an assignment (`=`, `+=`, `??=`, `||=` or `&&=`) to `.innerHTML` or `.outerHTML`, `.insertAdjacentHTML(` and `document.write(`/`writeln(`, after a small lexer blanked comments, strings, template text (not `${}` expressions) and regular expression literals.
 
 `unsafe-allowlist.txt` lists one repository-relative path per line (`#` starts a comment); a listed path that is not a regular file of the repository is reported. **Fix:** remove the construct, or list the file and explain why in its module README. Not excusable through `[[allow]]`.
 
@@ -132,4 +132,4 @@ Only with `[checks] ui = true`. In `.css` and script files under `packages/` out
 
 ## REPO-READ (error)
 
-formula could not see all of the repository: a directory could not be listed, the walk hit 200 000 entries or 64 levels, a file a check needs is over 4 MiB, unreadable or not a regular file, `unsafe-allowlist.txt` is not a regular file, or a root workflow is a symlink. The affected files were not checked. **Fix:** remove generated trees from the repository, or allow `REPO-READ` for a generated path with its reason.
+formula could not see all of the repository: a directory could not be listed, the walk hit 200 000 entries or 64 levels, a file a check needs is over 4 MiB, unreadable or not a regular file, `unsafe-allowlist.txt` is not a regular file, or an entry of the tree is a symlink. The affected files were not checked. **Fix:** remove generated trees from the repository, or allow `REPO-READ` for a generated path with its reason.

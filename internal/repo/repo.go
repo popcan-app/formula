@@ -27,15 +27,17 @@ const (
 	MaxFileBytes = 4 << 20
 )
 
-var skipped = map[string]bool{
-	".git":             true,
-	"node_modules":     true,
-	"dist":             true,
-	"storybook-static": true,
-	"testdata":         true,
+func skip(parent, name string, parentIsPackage bool) bool {
+	switch name {
+	case ".git", "node_modules":
+		return true
+	case "dist", "storybook-static":
+		return parent == "." || parentIsPackage
+	case "testdata":
+		return parent == "." || !parentIsPackage && !slices.Contains(strings.Split(parent, "/"), "src")
+	}
+	return false
 }
-
-func Skipped(name string) bool { return skipped[name] }
 
 type Entry struct {
 	Path string
@@ -102,6 +104,7 @@ func (r *Repo) walk() {
 			continue
 		}
 		slices.SortFunc(list, func(a, b fs.DirEntry) int { return strings.Compare(a.Name(), b.Name()) })
+		isPackage := slices.ContainsFunc(list, func(de fs.DirEntry) bool { return de.Name() == "package.json" && de.Type().IsRegular() })
 		for _, de := range list {
 			count++
 			if count > MaxEntries {
@@ -127,12 +130,14 @@ func (r *Repo) walk() {
 			default:
 				e.Kind = Other
 			}
-			if e.Kind == Dir && skipped[name] {
+			if e.Kind == Dir && skip(it.rel, name, isPackage) {
 				continue
 			}
 			r.entries[rel] = e
 			r.all = append(r.all, e)
 			switch e.Kind {
+			case Symlink:
+				r.problem(rel, "is a symlink, not followed")
 			case Dir:
 				if it.depth+1 >= MaxDepth {
 					r.problem(rel, fmt.Sprintf("deeper than %d levels, not walked", MaxDepth))

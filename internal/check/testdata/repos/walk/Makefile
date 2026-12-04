@@ -1,0 +1,1 @@
+check: ; formula check $(CURDIR)

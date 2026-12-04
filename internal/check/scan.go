@@ -68,7 +68,7 @@ var tsUnsafe = []struct {
 	{regexp.MustCompile(`\bdangerouslySetInnerHTML\b`), "uses dangerouslySetInnerHTML"},
 	{regexp.MustCompile(`(?:^|[^\w$.])eval\s*\(`), "calls eval"},
 	{regexp.MustCompile(`\bnew\s+Function\s*\(`), "calls new Function"},
-	{regexp.MustCompile(`\.(?:inner|outer)HTML\s*\+?=(?:[^=]|$)`), "assigns innerHTML or outerHTML"},
+	{regexp.MustCompile(`\.(?:inner|outer)HTML\s*(?:\+|\?\?|\|\||&&)?=(?:[^=]|$)`), "assigns innerHTML or outerHTML"},
 	{regexp.MustCompile(`\.insertAdjacentHTML\s*\(`), "calls insertAdjacentHTML"},
 	{regexp.MustCompile(`\bdocument\.write(?:ln)?\s*\(`), "calls document.write"},
 }

@@ -21,7 +21,7 @@ Direction: `cmd/formula` → root package → `internal/check` → `internal/con
 ## Data flow of `formula check PATH`
 
 1. `Assets()` gives the rules bytes, the parsed registry and the shared scripts.
-2. `repo.Open` walks PATH once through `os.Root`: sorted, breadth-first, symlinks listed but never followed, `.git`, `node_modules`, `dist`, `storybook-static` and `testdata` skipped, at most 200 000 entries and 64 levels.
+2. `repo.Open` walks PATH once through `os.Root`: sorted, breadth-first, symlinks recorded as problems and never followed, `.git` and `node_modules` skipped, `dist` and `storybook-static` skipped as build output (root or beside a `package.json`), `testdata` skipped where Go ignores it but walked in TypeScript trees, at most 200 000 entries and 64 levels.
 3. `formula.toml` gives the repository name (else the directory name), `[checks]` and `[[allow]]`; the registry entry for that name gives visibility, stack and deps.
 4. Each check reads only what it needs, with size limits, and appends findings. Manifests (`go.mod` via `golang.org/x/mod/modfile`, `package.json` via `encoding/json`) are parsed once and shared by the module, package, licence and dependency checks.
 5. `[[allow]]` entries move findings to `Excused`; unused entries become warnings; findings are sorted and deduplicated; errors set the exit code.

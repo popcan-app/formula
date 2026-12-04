@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -69,22 +70,57 @@ type ImageProblem struct {
 	Root    bool
 }
 
+type globalArg struct {
+	name, value string
+	hasDefault  bool
+}
+
+var platforms = []map[string]string{
+	{"ARCH": "amd64", "OS": "linux", "PLATFORM": "linux/amd64", "VARIANT": ""},
+	{"ARCH": "arm64", "OS": "linux", "PLATFORM": "linux/arm64", "VARIANT": ""},
+}
+
+func platformEnv(p map[string]string) map[string]string {
+	env := map[string]string{}
+	for k, v := range p {
+		if v != "" {
+			env["TARGET"+k] = v
+			env["BUILD"+k] = v
+		}
+	}
+	return env
+}
+
+func globalEnv(globals []globalArg, p map[string]string) map[string]string {
+	env := platformEnv(p)
+	for _, g := range globals {
+		if !g.hasDefault {
+			continue
+		}
+		if v, ok := resolveArgs(g.value, env); ok {
+			env[g.name] = v
+		} else {
+			delete(env, g.name)
+		}
+	}
+	return env
+}
+
 func CheckDockerfile(src string) []ImageProblem {
 	var probs []ImageProblem
-	args := map[string]string{}
+	var globals []globalArg
 	stages := map[string]string{}
 	user, current := "", ""
 	lastFrom := 0
 	for _, in := range ParseDockerfile(src) {
 		switch in.Cmd {
 		case "ARG":
+			if lastFrom > 0 {
+				continue
+			}
 			for kv := range strings.FieldsSeq(in.Args) {
 				k, v, ok := strings.Cut(kv, "=")
-				if ok {
-					args[k] = strings.Trim(v, `"'`)
-				} else if _, seen := args[k]; !seen {
-					args[k] = ""
-				}
+				globals = append(globals, globalArg{k, strings.Trim(v, `"'`), ok})
 			}
 		case "FROM":
 			fields := strings.Fields(in.Args)
@@ -101,23 +137,21 @@ func CheckDockerfile(src string) []ImageProblem {
 				}
 			}
 			lastFrom = in.Line
-			resolved, ok := resolveArgs(image, args)
-			parent, isStage := stages[strings.ToLower(resolved)]
-			switch {
-			case image == "":
-				probs = append(probs, ImageProblem{Line: in.Line, Message: "FROM without an image"})
-			case !ok:
-				probs = append(probs, ImageProblem{Line: in.Line, Message: fmt.Sprintf("FROM %s uses a build argument without a default, so the pin cannot be verified", image)})
-			case isStage:
-				user = parent
-			case strings.EqualFold(resolved, "scratch"):
-				user = ""
-			case !digestRef.MatchString(resolved):
-				probs = append(probs, ImageProblem{Line: in.Line, Message: fmt.Sprintf("FROM %s is not pinned by @sha256 digest", resolved)})
-				user = ""
-			default:
-				user = ""
+			next := ""
+			var msgs []string
+			for i, p := range platforms {
+				u, msg := fromUser(image, globalEnv(globals, p), stages)
+				if i == 0 {
+					next = u
+				}
+				if msg != "" && !slices.Contains(msgs, msg) {
+					msgs = append(msgs, msg)
+				}
 			}
+			for _, m := range msgs {
+				probs = append(probs, ImageProblem{Line: in.Line, Message: m})
+			}
+			user = next
 			if alias != "" {
 				stages[alias] = user
 			}
@@ -133,6 +167,23 @@ func CheckDockerfile(src string) []ImageProblem {
 		probs = append(probs, ImageProblem{Line: lastFrom, Message: "the final stage runs as root (no USER, or USER root)", Root: true})
 	}
 	return probs
+}
+
+func fromUser(image string, env, stages map[string]string) (string, string) {
+	if image == "" {
+		return "", "FROM without an image"
+	}
+	resolved, ok := resolveArgs(image, env)
+	if !ok {
+		return "", fmt.Sprintf("FROM %s uses a build argument without a default, so the pin cannot be verified", image)
+	}
+	if parent, isStage := stages[strings.ToLower(resolved)]; isStage {
+		return parent, ""
+	}
+	if strings.EqualFold(resolved, "scratch") || digestRef.MatchString(resolved) {
+		return "", ""
+	}
+	return "", fmt.Sprintf("FROM %s is not pinned by @sha256 digest", resolved)
 }
 
 func isRoot(u string) bool {

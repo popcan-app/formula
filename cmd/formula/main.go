@@ -201,6 +201,9 @@ func writeWorkspace(out io.Writer, w check.WorkspaceReport) {
 		if r.Report != nil {
 			findings = plural(r.Errors, "error") + ", " + plural(r.Warnings, "warning")
 		}
+		if r.Note != "" {
+			findings += " (" + r.Note + ")"
+		}
 		fmt.Fprintf(out, "%-16s %-12s %-6s %-12s %s\n", r.Name, r.Status, dash(r.Stack), r.State, findings)
 	}
 	for _, r := range w.Repos {
