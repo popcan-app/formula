@@ -97,3 +97,7 @@ Repositories run `mise exec -C ../formula -- go run ./cmd/formula check "$PWD"` 
 ## 24. formula fuzzes itself (2026-12-04)
 
 formula parses untrusted repositories, so `[checks] fuzz` stays on: `FuzzParse` (config), `FuzzBlankJS` (lexer) and `FuzzScanners` (Go, TypeScript, CSS, Makefile, Dockerfile and package.json scanners).
+
+## 25. Templates follow label, the first TypeScript repository (2026-12-04)
+
+The TypeScript templates take what label proved: `tsconfig.base.json` with project references (`composite`, `emitDeclarationOnly`, `tsc -b`) instead of `noEmit`; oxfmt ignores `bun.lock`, the synced `docs/RULES.md` and `storybook-static/`, which STYLE-7 now names. The `formula` target of every Makefile template fails with a message naming `FORMULA_DIR` when neither an installed `formula` nor the sibling checkout exists, instead of a bare mise or Go error.

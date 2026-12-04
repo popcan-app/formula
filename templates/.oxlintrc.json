@@ -21,5 +21,5 @@
     "typescript/no-unnecessary-type-parameters": "off",
     "no-await-in-loop": "off"
   },
-  "ignorePatterns": ["**/components/ui/**", "**/*.gen.ts", "**/schema.d.ts"]
+  "ignorePatterns": ["**/storybook-static/**", "**/components/ui/**", "**/*.gen.ts", "**/schema.d.ts"]
 }

@@ -10,7 +10,7 @@ check: fmt-check lint typecheck test formula
 check-fast: node_modules
 	bash scripts/check-fast.sh
 
-node_modules: package.json bun.lock
+node_modules: package.json bun.lock $(wildcard packages/*/package.json apps/*/package.json)
 	$(BUN) install --frozen-lockfile
 	@touch node_modules
 
@@ -33,4 +33,5 @@ fmt: node_modules
 
 formula:
 	@if command -v formula >/dev/null 2>&1; then formula check "$(CURDIR)"; \
-	else mise exec -C "$(FORMULA_DIR)" -- go run ./cmd/formula check "$(CURDIR)"; fi
+	elif [ -f "$(FORMULA_DIR)/cmd/formula/main.go" ]; then mise exec -C "$(FORMULA_DIR)" -- go run ./cmd/formula check "$(CURDIR)"; \
+	else echo "formula: not installed and no checkout at $(FORMULA_DIR); clone popcan-app/formula there or set FORMULA_DIR" >&2; exit 1; fi

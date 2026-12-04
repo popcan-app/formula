@@ -23,4 +23,4 @@ Starting points a new repository copies and then owns (docs/RULES.md AGT-6). Rep
 | `ci.yml` | `.github/workflows/ci.yml` | every repository (REL-3, REL-4) |
 | `image.yml` | `.github/workflows/image.yml` | image repositories (IMG-4, IMG-7, REL-1) |
 
-A repository whose Makefile is copied from these templates runs formula without installing it: `make formula` uses an installed `formula` when there is one, else `mise exec -C ../formula -- go run ./cmd/formula check "$PWD"` from the formula checkout beside it. In CI, `ci.yml` checks formula out beside the repository at the commit `siblings.toml` pins.
+A repository whose Makefile is copied from these templates runs formula without installing it: `make formula` uses an installed `formula` when there is one, else `mise exec -C ../formula -- go run ./cmd/formula check "$PWD"` from the formula checkout beside it, and fails with a message naming `FORMULA_DIR` when neither exists. In CI, `ci.yml` checks formula out beside the repository at the commit `siblings.toml` pins.
