@@ -33,7 +33,7 @@ func TestCommands(t *testing.T) {
 		{"check fails on an empty repository", []string{"check", empty}, errFailed, []string{"error   RULES-COPY docs/RULES.md: missing", "fix: run formula sync", "warning CFG-MISSING (repository)"}},
 		{"sync dry run", []string{"sync", "--dry-run", empty}, nil, []string{"create    docs/RULES.md", "dry run: nothing written"}},
 		{"bad format", []string{"check", "--format", "xml", empty}, nil, nil},
-		{"report", []string{"report", empty}, errFailed, []string{"REPO", "formula", "missing", "redroid", "not created"}},
+		{"report", []string{"report", empty}, errFailed, []string{"REPO", "formula", "missing", "device", "not created"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -19,8 +19,8 @@ stack = "ts"
 visibility = "private"
 deps = []
 
-[repos.redroid]
-status = "planned"
+[repos.device]
+status = "active"
 stack = "image"
 visibility = "public"
 license = "Apache-2.0"

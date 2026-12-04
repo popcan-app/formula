@@ -105,3 +105,7 @@ The TypeScript templates take what label proved: `tsconfig.base.json` with proje
 ## 26. The walk skips only what no toolchain compiles (2026-12-04)
 
 Supersedes 19. Skipping `dist` and `testdata` at any depth let `internal/dist/*.go` (compiled by Go) and `packages/*/src/testdata/*.ts` (compiled by TypeScript) bypass SEC-UNSAFE and MOD-DOCS. `dist` and `storybook-static` are now skipped only as build output (root, or beside a `package.json`); `testdata` only where Go ignores it and TypeScript does not reach (not beside a `package.json`, not below `src`). Every symlink is a `REPO-READ` finding, since Go and bundlers follow symlinked sources that formula never reads; a repository that needs one excuses it per path.
+
+## 27. The redroid repository is named device (2026-12-04)
+
+The maintainer renamed the planned `redroid` repository to `device`: it holds more than a redroid patch set (the Popcan system app, fake biometric HALs, the keyboard, the device control protocol). The registry entry is `device`, active, still an image repository meant to be public under Apache-2.0; its image is `ghcr.io/popcan-app/device:<android>`. Mentions of redroid images elsewhere in these docs mean this repository.
