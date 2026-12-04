@@ -1,0 +1,5 @@
+# Copy to mise.toml in a TypeScript repository; package.json names packageManager "bun@1.4.3" (WORK-2).
+# Go is pinned so `make formula` can run formula from the sibling checkout.
+[tools]
+bun = "1.4.3"
+go = "1.27.2"

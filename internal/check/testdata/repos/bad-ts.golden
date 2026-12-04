@@ -1,0 +1,28 @@
+repo badts: 26 errors, 1 warnings
+error DEP-DIRECTION package.json: b uses a bare link:b, so no repository can be told
+error DEP-DIRECTION package.json: c points outside the workspace (../../escape)
+error DEP-DIRECTION package.json: depends on ghost, which is not in the registry
+error DEP-DIRECTION package.json: depends on goodts, which the registry does not list in deps of badts
+error DEP-DIRECTION package.json: depends on label, which the registry does not list in deps of badts
+error DEP-DIRECTION package.json: depends on retired old
+error LIC-FILES package.json: license is "MIT", want "UNLICENSED"
+error LIC-FILES packages/kit/package.json: lacks "license": "UNLICENSED"
+error MOD-DOCS packages/kit: TypeScript package without README.md
+error MOD-DOCS packages/ui: TypeScript package without README.md
+error MOD-MANIFEST package.json: workspace "missing" has no package.json
+error MOD-MANIFEST package.json: workspace pattern "packages/**/deep" is not an exact path or dir/*
+error MOD-MANIFEST packages/ui/package.json: private is not a boolean
+error PKG-PRIVATE .github/workflows/release.yml: line 5 publishes a package
+error PKG-PRIVATE package.json: has publishConfig
+error PKG-PRIVATE package.json: lacks "private": true
+error PKG-PRIVATE packages/kit/package.json: lacks "private": true
+error SEC-UNSAFE packages/kit/src/card.tsx: line 2 uses dangerouslySetInnerHTML
+error SEC-UNSAFE packages/kit/src/card.tsx: line 4 calls eval
+error SEC-UNSAFE packages/kit/src/card.tsx: line 5 calls new Function
+error SEC-UNSAFE packages/kit/src/card.tsx: line 6 assigns innerHTML or outerHTML
+error UI-STORIES packages/kit/src/card.tsx: has no card.stories.tsx
+error UI-TOKENS packages/kit/src/card.css: line 1: raw colour "rgb("
+error UI-TOKENS packages/kit/src/card.tsx: line 2: raw colour "#ff0000"
+error UI-TOKENS packages/kit/src/card.tsx: line 2: raw colour "bg-zinc-900"
+error UI-TOKENS packages/kit/src/card.tsx: line 2: raw colour "text-white"
+warning TEST-PRESENT packages/kit: TypeScript package without a *.test.ts(x)

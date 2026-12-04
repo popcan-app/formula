@@ -1,0 +1,1 @@
+{"name": "@popcan/ui", "private": true, "license": "UNLICENSED", "dependencies": {"@popcan/tokens": "workspace:*", "react": "catalog:"}}

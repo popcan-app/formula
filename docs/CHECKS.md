@@ -1,0 +1,135 @@
+# Checks
+
+Every check `formula check` runs. Errors make `formula check` exit 1; warnings never do. A usage or I/O failure exits 2. Paths in findings are repository-relative, findings are sorted (errors first, then by check, path and message) and every finding carries a short fix hint. `--format json` prints the same report as JSON.
+
+**Escape hatch.** Any check except `SEC-UNSAFE`, `CFG-INVALID` and `CFG-UNUSED-ALLOW` can be excused by an `[[allow]]` entry in `formula.toml` (EXC-1):
+
+```toml
+[[allow]]
+check = "MOD-DOCS"
+path = "internal/db/gen"   # covers this path and everything under it by whole components; "." covers the whole repository
+reason = "sqlc output, documented in internal/db/README.md"
+```
+
+An entry needs a non-empty reason and a clean relative path; an unknown check id makes `formula.toml` invalid. Findings without a path (the repository as a whole) are covered only by `path = "."`. `SEC-UNSAFE` is excused only by `unsafe-allowlist.txt` (EXC-2) and `CFG-INVALID` only by correcting `formula.toml`; an `[[allow]]` for either is ignored and reported as `CFG-INVALID`.
+
+**What formula reads.** It walks the repository breadth-first, sorted by name, without following a symlink and without reading outside the repository (Go's `os.Root`). It skips `.git`, `node_modules`, `dist`, `storybook-static` and `testdata` directories at any depth (Go ignores `testdata` too, and fixtures there are allowed to break the rules). The walk stops at 200 000 entries or 64 levels; a file is read only up to 4 MiB, manifests and `formula.toml` up to 1 MiB. Everything is resolved lexically: siblings are named, never opened.
+
+| Id | Severity | Rule |
+| --- | --- | --- |
+| `CFG-MISSING` | warning | AGT-5 |
+| `CFG-INVALID` | error | AGT-5, LIC-1 |
+| `CFG-UNUSED-ALLOW` | warning | EXC-1 |
+| `RULES-COPY` | error | AGT-1 |
+| `RULES-AGENTS` | error | AGT-2, AGT-3 |
+| `SHARED-SCRIPTS` | error | AGT-6 |
+| `SHARED-GATE` | error | AGT-7, WORK-1 |
+| `MOD-MANIFEST` | error | AGT-7 |
+| `MOD-DOCS` | error | DOC-1 |
+| `TEST-PRESENT` | warning | TEST-1 |
+| `TEST-FUZZ` | error | TEST-7, EXC-4 |
+| `PKG-PRIVATE` | error | LIC-3 |
+| `LIC-FILES` | error | LIC-2 |
+| `DEP-DIRECTION` | error | LIC-4 |
+| `GO-WORK` | error | STYLE-6 |
+| `IMG-PIN` | error | IMG-1 |
+| `IMG-ROOT` | warning | IMG-2 |
+| `SEC-UNSAFE` | error | SEC-1, EXC-2 |
+| `UI-STORIES` | error | UI-6, TEST-1 |
+| `UI-TOKENS` | error | UI-1 |
+| `REPO-READ` | error | AGT-7 |
+
+## CFG-MISSING (warning)
+
+The root has no `formula.toml`. The repository is checked under its directory name with every default; when that name is in the registry, its entry still drives the licence and dependency checks. **Fix:** copy `templates/formula.toml` and set `[repo] name`.
+
+## CFG-INVALID (error)
+
+`formula.toml` is not a regular file, is over 1 MiB or not UTF-8, does not parse, has unknown fields, has no valid `[repo] name` (lowercase letters, digits and dashes, at most 63), names a repository missing from the registry, or has an `[[allow]]` without a check, a reason or a clean relative path; an `[[allow]]` names an unknown check id or one that cannot be excused. Without a usable `formula.toml` the repository is checked under its directory name. **Fix:** correct `formula.toml`, or add the repository to formula's `registry.toml`.
+
+## CFG-UNUSED-ALLOW (warning)
+
+An `[[allow]]` entry covered no finding. **Fix:** remove the stale entry. Not itself excusable.
+
+## RULES-COPY (error)
+
+`docs/RULES.md` is missing, not a regular file (a symlink is never followed), another version (its first line is not this formula's `<!-- formula-rules vN -->`), or not byte-identical to the copy embedded in formula. **Fix:** `formula sync`.
+
+## RULES-AGENTS (error)
+
+`AGENTS.md` is missing, not a regular file, or its first paragraph (after headings and HTML comments) does not mention `docs/RULES.md`; `CLAUDE.md` is missing, not a regular file, or lacks one of the lines `@docs/RULES.md` and `@AGENTS.md`. `@AGENTS.local.md` belongs there too (AGT-3) but is not checked, since the file it imports is gitignored. **Fix:** start from `templates/AGENTS.md` and `templates/CLAUDE.md`; `formula sync` prints the lines to add.
+
+## SHARED-SCRIPTS (error)
+
+A file `scripts/check-fast.sh`, `scripts/fuzz.sh` or `scripts/siblings-refs.sh` exists and is not byte-identical to formula's `shared/` copy, or is not a regular file. Required: `scripts/fuzz.sh` in a repository with a root `go.mod` and fuzzing enabled; `scripts/siblings-refs.sh` when `siblings.toml` exists. A missing `scripts/check-fast.sh` is no finding. **Fix:** `formula sync`; improvements go to formula.
+
+## SHARED-GATE (error)
+
+The root has no `Makefile` (or `GNUmakefile`), the Makefile has no `check` target, or neither the `check` recipe nor the recipe of any target it depends on (followed transitively) runs `formula ... check` or `cmd/formula ... check`. Recipes are read with line continuations joined, `#` comments dropped and `$(VAR)`/`${VAR}` expanded from the Makefile's own variable assignments, so `FORMULA ?= go run ./cmd/formula` with `$(FORMULA) check "$(CURDIR)"` passes. A guarded recipe (an installed `formula`, else the checkout beside the repository) passes. Whether CI runs `make check` is review. **Fix:** copy the `formula` target of `templates/Makefile-go`, `Makefile-ts` or `Makefile-image`.
+
+## MOD-MANIFEST (error)
+
+A `go.mod` or `package.json` of the tree is a symlink, over 1 MiB, not UTF-8 or malformed; a `package.json` field formula reads has the wrong type (`private` not a boolean, `license` not a string, a dependency map with non-string values, `workspaces` neither a list nor `{"packages": [...]}`); a workspace pattern of the root `package.json` is neither an exact path nor `dir/*`; an exact workspace has no `package.json`. **Fix:** repair the manifest; spell out workspaces formula cannot expand.
+
+## MOD-DOCS (error)
+
+A directory with non-test `.go` files has no `README.md` beside them; a TypeScript workspace package (every workspace of the root `package.json`, or the root itself when it has no `workspaces`) has no `README.md` at its root. **Fix:** write it: what the module does and what it guarantees (DOC-1, MOD-8).
+
+## TEST-PRESENT (warning)
+
+A directory with non-test `.go` files has no `_test.go`; a TypeScript workspace package with `.ts`/`.tsx` sources (declaration files aside) has no `*.test.*` or `*.spec.*` file, files of nested workspace packages not counted. **Fix:** add tests.
+
+## TEST-FUZZ (error)
+
+A repository with a root `go.mod` and `[checks] fuzz` true (the default when there is a root `go.mod`) has no `_test.go` with a line starting `func FuzzX(f *testing.F)`. Whether every decoder has a target and CI fuzzes nightly (TEST-7) is review. **Fix:** a fuzz target per decoder, or `fuzz = false` with the reason in `docs/DECISIONS.md` (EXC-4).
+
+## PKG-PRIVATE (error)
+
+A `package.json` anywhere in the tree lacks `"private": true` or has `publishConfig`; a line of a root `.github/workflows/*.yml` or `*.yaml` that is not a comment runs `npm publish`, `bun publish`, `pnpm publish`, `yarn publish` or `npm pack`. **Fix:** set `"private": true`, drop `publishConfig` and the publish step.
+
+## LIC-FILES (error)
+
+Skipped when the repository is not in the registry. Private: any of `LICENSE`, `LICENSE.md`, `LICENSE.txt`, `LICENSE-MIT`, `LICENSE-APACHE`, `COPYING`, `COPYING.md` exists at the root; a `package.json` has no `license` or one other than `UNLICENSED`. Public: no `LICENSE` (`.md`, `.txt`) at the root, or it does not read as the registry's licence (`Apache-2.0`: "Apache License" and "Version 2.0"; `MIT`: "Permission is hereby granted"; other licences are not inspected); a `package.json` whose `license` is not the registry's; a repository whose stack is `image` has no `NOTICE`. **Fix:** remove the licence file or add the official text; set `license` in every `package.json`; write `NOTICE`.
+
+## DEP-DIRECTION (error)
+
+Skipped when the repository is not in the registry. Read lexically from every `go.mod` and `package.json` of the tree:
+
+- `go.mod` `require` of `github.com/popcan-app/<name>/...`, and `replace` whose target is such a module (a local-path `replace` is `GO-WORK`);
+- `package.json` `dependencies`, `devDependencies`, `peerDependencies` and `optionalDependencies` given as `file:`, `link:`, `portal:` or a bare `./`, `../` or `/` path, resolved against that manifest's directory; `workspace:`, `catalog:` and `npm:` specs are internal or third-party;
+- git sources (`github:`, `git+https://`, `git+ssh://`, `git://`, `git@github.com:`, `owner/repo`) whose host is GitHub and whose owner is `popcan-app` (compared without case).
+
+A path that stays inside the repository is internal, unless one of its components is a symlink in the repository. A path `../<name>/...` names the sibling `<name>`; its own name is internal. Reported: a sibling not in the registry, a retired sibling, a sibling the registry does not list in this repository's `deps`, a path that leaves the workspace (`../../x`, absolute, backslashes), a bare `link:<package>` (the providing repository cannot be told), and a path through a symlink. **Fix:** add the sibling to `deps` in formula's `registry.toml` (no cycles), or remove the dependency.
+
+## GO-WORK (error)
+
+In a repository with any `go.mod`: the root `.gitignore` does not list `go.work` and `go.work.sum` (as `go.work` or `/go.work`), or a `go.mod` has a `replace` whose target is a local path. formula does not read git, so an ignored, uncommitted `go.work` from `make work` is fine. **Fix:** list both in `.gitignore` (`templates/gitignore`); replace the local path with a `require` at a commit and an uncommitted `go.work`.
+
+## IMG-PIN (error)
+
+Every `Dockerfile`, `Containerfile`, `*.Dockerfile`, `*.containerfile`, `Dockerfile.*` and `Containerfile.*` of the tree is parsed: line continuations (including a `# escape=` directive) joined, comments dropped, instructions case-insensitive. Each `FROM` image, after flags such as `--platform` and with `$VAR`, `${VAR}` and `${VAR:-default}` resolved from the file's `ARG` defaults, must be `scratch`, an earlier stage name, or end in `@sha256:` and 64 lowercase hex digits. A `FROM` whose build argument has no default cannot be verified and is reported. Downloaded artifacts (IMG-1, IMG-3) are review. **Fix:** pin as `name:tag@sha256:<digest>` (`docker buildx imagetools inspect name:tag` prints it).
+
+## IMG-ROOT (warning)
+
+The final stage of a Dockerfile has no `USER`, or its last `USER` is `root`, `0` or `0:<group>`. A stage built `FROM` an earlier stage inherits that stage's user; a stage built from an external image starts as root, because formula cannot see the base image's user, so a final stage that relies on a base image's non-root default (distroless `:nonroot`) still needs its own `USER`. **Fix:** end with `USER 65532:65532` (or another non-root user), or allow `IMG-ROOT` with the reason (an Android image runs init as root).
+
+## SEC-UNSAFE (error)
+
+In a file not listed in `unsafe-allowlist.txt`:
+
+- `.go`: an import of `"unsafe"` or `"C"` (single or grouped) and a `//go:linkname` comment, found with `go/scanner`, so strings and other comments neither hide nor fake a match;
+- `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs` (declaration files aside): `dangerouslySetInnerHTML`, a call of `eval(` that is not a method, `new Function(`, an assignment (`=` or `+=`) to `.innerHTML` or `.outerHTML`, `.insertAdjacentHTML(` and `document.write(`/`writeln(`, after a small lexer blanked comments, strings, template text (not `${}` expressions) and regular expression literals.
+
+`unsafe-allowlist.txt` lists one repository-relative path per line (`#` starts a comment); a listed path that is not a regular file of the repository is reported. **Fix:** remove the construct, or list the file and explain why in its module README. Not excusable through `[[allow]]`.
+
+## UI-STORIES (error)
+
+Only with `[checks] ui = true`. A `.tsx` file under `packages/<name>/src/` that is not a story (`*.stories.tsx`), a test (`*.test.tsx`, `*.spec.tsx`) or `index.tsx` has no `<same name>.stories.tsx` beside it. A helper that is not a component (a Storybook decorator, a provider) is allowed by path with the reason. **Fix:** add the story with the states of TEST-2.
+
+## UI-TOKENS (error)
+
+Only with `[checks] ui = true`. In `.css` and script files under `packages/` outside `packages/tokens/`, with comments blanked: a hex colour (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`), a colour function (`rgb(`, `rgba(`, `hsl(`, `hsla(`, `hwb(`, `oklch(`, `oklab(`) or a Tailwind palette class (`bg-`, `text-`, `border-`, `ring-`, `fill-`, `stroke-`, `from-`, `via-`, `to-` and the like followed by a palette colour and shade, or `white`/`black`). In script files a match counts only inside a string or template literal, so private fields such as `#add` are not colours. **Fix:** use a token from `@popcan/tokens`.
+
+## REPO-READ (error)
+
+formula could not see all of the repository: a directory could not be listed, the walk hit 200 000 entries or 64 levels, a file a check needs is over 4 MiB, unreadable or not a regular file, `unsafe-allowlist.txt` is not a regular file, or a root workflow is a symlink. The affected files were not checked. **Fix:** remove generated trees from the repository, or allow `REPO-READ` for a generated path with its reason.

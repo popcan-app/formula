@@ -1,0 +1,36 @@
+# Copy to Makefile in a TypeScript (Bun workspace) repository. make check is the gate
+# (docs/RULES.md WORK-1, AGT-7). Add build-storybook to check in a repository with Storybook.
+BUN ?= bun
+FORMULA_DIR ?= ../formula
+
+.PHONY: check check-fast install fmt-check lint typecheck test fmt formula
+
+check: fmt-check lint typecheck test formula
+
+check-fast: node_modules
+	bash scripts/check-fast.sh
+
+node_modules: package.json bun.lock
+	$(BUN) install --frozen-lockfile
+	@touch node_modules
+
+install: node_modules
+
+fmt-check: node_modules
+	$(BUN) run fmt:check
+
+lint: node_modules
+	$(BUN) run lint
+
+typecheck: node_modules
+	$(BUN) run typecheck
+
+test: node_modules
+	$(BUN) test
+
+fmt: node_modules
+	$(BUN) run fmt
+
+formula:
+	@if command -v formula >/dev/null 2>&1; then formula check "$(CURDIR)"; \
+	else mise exec -C "$(FORMULA_DIR)" -- go run ./cmd/formula check "$(CURDIR)"; fi

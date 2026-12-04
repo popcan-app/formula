@@ -1,0 +1,135 @@
+# Copy to .github/workflows/ci.yml and replace {repo}. The repository is checked out at path {repo}
+# with formula beside it, pinned in siblings.toml (`formula = "<40-hex commit>"`), so `make formula`
+# finds ../formula. Add one checkout per other sibling CI needs, pinned the same way (REL-4).
+# Secrets: POPCAN_CHECKOUT_TOKEN, a read-only token for the popcan-app organization.
+# Drop the vuln and fuzz jobs in a repository without Go.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 2 * * *"
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Seconds per fuzz target
+        default: "300"
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GOWORK: "off"
+  GOPRIVATE: github.com/popcan-app/*
+  GOFLAGS: -mod=readonly
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+
+defaults:
+  run:
+    shell: bash
+    working-directory: "{repo}"
+
+jobs:
+  check:
+    name: make check
+    if: github.event_name != 'schedule' || github.event.schedule == '23 2 * * *'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: "{repo}"
+          persist-credentials: false
+      - id: siblings
+        env:
+          SIBLINGS: ${{ github.event_name == 'schedule' && 'head' || 'pinned' }}
+        run: bash ./scripts/siblings-refs.sh >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: popcan-app/formula
+          ref: ${{ steps.siblings.outputs.formula }}
+          path: formula
+          token: ${{ secrets.POPCAN_CHECKOUT_TOKEN }}
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          working_directory: "{repo}"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+            ~/.bun/install/cache
+          key: deps-${{ runner.os }}-${{ hashFiles('{repo}/go.sum', '{repo}/bun.lock', 'formula/go.sum') }}
+          restore-keys: deps-${{ runner.os }}-
+      - name: Download private Go modules
+        if: hashFiles('{repo}/go.mod') != ''
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: url.https://x-access-token:${{ secrets.POPCAN_CHECKOUT_TOKEN }}@github.com/popcan-app/.insteadOf
+          GIT_CONFIG_VALUE_0: https://github.com/popcan-app/
+        run: mise exec -- go mod download
+      - run: mise exec -- make check
+
+  vuln:
+    name: govulncheck
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: "{repo}"
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          working_directory: "{repo}"
+      - name: Download private Go modules
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: url.https://x-access-token:${{ secrets.POPCAN_CHECKOUT_TOKEN }}@github.com/popcan-app/.insteadOf
+          GIT_CONFIG_VALUE_0: https://github.com/popcan-app/
+        run: mise exec -- go mod download
+      - run: mise exec -- make vuln
+
+  fuzz:
+    name: Fuzz
+    if: github.event.schedule == '41 2 * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: "{repo}"
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          working_directory: "{repo}"
+      - name: Download private Go modules
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: url.https://x-access-token:${{ secrets.POPCAN_CHECKOUT_TOKEN }}@github.com/popcan-app/.insteadOf
+          GIT_CONFIG_VALUE_0: https://github.com/popcan-app/
+        run: mise exec -- go mod download
+      - name: Fuzz every target
+        env:
+          SECONDS_PER_TARGET: ${{ inputs.seconds || '300' }}
+        run: mise exec -- bash scripts/fuzz.sh all "$SECONDS_PER_TARGET"
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-inputs
+          path: "{repo}/**/testdata/fuzz/**"
+          if-no-files-found: ignore

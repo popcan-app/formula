@@ -1,0 +1,41 @@
+# Every repository of the popcan-app workspace. formula check reads it to tell a repository's
+# visibility, licence and the siblings it may depend on (docs/RULES.md AGT-5, LIC-1, LIC-4).
+#
+# status:     active | planned | retired
+# stack:      go | ts | go+ts | image
+# visibility: private (no licence file) | public (license names the LICENSE text)
+# deps:       sibling repositories this one may depend on (go.mod requires, package.json paths)
+# becomes:    the name a planned move or rename gives the repository
+
+[repos.formula]
+status = "active"
+stack = "go"
+visibility = "private"
+deps = []
+
+[repos.label]
+status = "active"
+stack = "ts"
+visibility = "private"
+deps = []
+
+[repos.redroid]
+status = "planned"
+stack = "image"
+visibility = "public"
+license = "Apache-2.0"
+deps = []
+
+[repos.molo]
+status = "planned"
+stack = "go+ts"
+visibility = "public"
+license = "Apache-2.0"
+deps = ["label"]
+becomes = "popcan"
+
+[repos.molo-relay]
+status = "planned"
+stack = "go"
+visibility = "private"
+deps = []

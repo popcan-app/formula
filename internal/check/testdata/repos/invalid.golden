@@ -1,0 +1,3 @@
+repo invalid: 2 errors, 0 warnings
+error CFG-INVALID formula.toml: unknown fields: repo.extra
+error SHARED-GATE Makefile: the check target does not run formula check

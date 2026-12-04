@@ -1,0 +1,25 @@
+[repo]
+name = "allowed"
+
+[checks]
+fuzz = false
+
+[[allow]]
+check = "MOD-DOCS"
+path = "gen"
+reason = "generated"
+
+[[allow]]
+check = "IMG-PIN"
+path = "images"
+reason = "nothing there"
+
+[[allow]]
+check = "SEC-UNSAFE"
+path = "."
+reason = "not allowed"
+
+[[allow]]
+check = "NOPE-1"
+path = "."
+reason = "unknown"

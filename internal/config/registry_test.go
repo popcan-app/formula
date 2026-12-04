@@ -1,0 +1,58 @@
+package config
+
+import (
+	"slices"
+	"strings"
+	"testing"
+)
+
+func entry(name, body string) string { return "[repos." + name + "]\n" + body + "\n" }
+
+const okEntry = "status = \"active\"\nstack = \"go\"\nvisibility = \"private\"\n"
+
+func TestParseRegistry(t *testing.T) {
+	tests := []struct {
+		name, src, err string
+	}{
+		{"valid", entry("a", okEntry+"deps = [\"b\"]") + entry("b", okEntry), ""},
+		{"public with license", entry("a", "status = \"planned\"\nstack = \"image\"\nvisibility = \"public\"\nlicense = \"Apache-2.0\""), ""},
+		{"empty", "", "lists no repositories"},
+		{"unknown field", entry("a", okEntry+"tier = \"open\""), "unknown fields"},
+		{"bad status", entry("a", "status = \"done\"\nstack = \"go\"\nvisibility = \"private\""), "status must be"},
+		{"bad stack", entry("a", "status = \"active\"\nstack = \"rust\"\nvisibility = \"private\""), "stack must be"},
+		{"bad visibility", entry("a", "status = \"active\"\nstack = \"go\"\nvisibility = \"internal\""), "visibility must be"},
+		{"public without license", entry("a", "status = \"active\"\nstack = \"go\"\nvisibility = \"public\""), "needs a license"},
+		{"private with license", entry("a", okEntry+"license = \"MIT\""), "has no license"},
+		{"bad name", entry("A", okEntry), "not a valid repository name"},
+		{"self dependency", entry("a", okEntry+"deps = [\"a\"]"), "depends on itself"},
+		{"unknown dependency", entry("a", okEntry+"deps = [\"zz\"]"), "depends on unknown zz"},
+		{"duplicate dependency", entry("a", okEntry+"deps = [\"b\", \"b\"]") + entry("b", okEntry), "lists b twice"},
+		{"retired dependency", entry("a", okEntry+"deps = [\"b\"]") + entry("b", "status = \"retired\"\nstack = \"go\"\nvisibility = \"private\""), "depends on retired b"},
+		{"cycle", entry("a", okEntry+"deps = [\"b\"]") + entry("b", okEntry+"deps = [\"c\"]") + entry("c", okEntry+"deps = [\"a\"]"), "dependency cycle a -> b -> c -> a"},
+		{"bad becomes", entry("a", okEntry+"becomes = \"Pop Can\""), "becomes is not a valid name"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := ParseRegistry([]byte(tt.src))
+			switch {
+			case tt.err == "" && err != nil:
+				t.Fatalf("unexpected error %v", err)
+			case tt.err != "" && (err == nil || !strings.Contains(err.Error(), tt.err)):
+				t.Fatalf("err = %v, want %q", err, tt.err)
+			}
+		})
+	}
+}
+
+func TestRegistryNamesSorted(t *testing.T) {
+	r, err := ParseRegistry([]byte(entry("c", okEntry) + entry("a", okEntry) + entry("b", okEntry)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := r.Names(); !slices.Equal(got, []string{"a", "b", "c"}) {
+		t.Fatalf("Names() = %v", got)
+	}
+	if r.Repos["a"].Name != "a" {
+		t.Fatalf("entry name not set")
+	}
+}

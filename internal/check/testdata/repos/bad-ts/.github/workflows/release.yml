@@ -1,0 +1,5 @@
+jobs:
+  publish:
+    steps:
+      # - run: npm publish
+      - run: bun publish --access public

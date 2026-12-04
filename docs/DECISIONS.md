@@ -1,0 +1,99 @@
+# Decisions
+
+Numbered and dated. A later decision supersedes an earlier one by number, never by a silent edit (RULES.md WORK-6). Decisions 1 to 14 were taken by the maintainer for the Popcan foundation on 2026-12-04; the rest were taken while building formula.
+
+## 1. Popcan, the popcan-app organization, two repositories first (2026-12-04)
+
+Molo is renamed Popcan; the GitHub organization is popcan-app and the domain popcan.app. Stage 1 creates two private repositories, `formula` (rules) and `label` (UI kit with Storybook). No code, tokens or files move from Molo in stage 1, and no image is built: the redroid image repository exists only as a registry entry, rules and a plan.
+
+## 2. Go and TypeScript (2026-12-04)
+
+Backends and CLIs are Go (1.27.2, golangci-lint 2.14.0 with Molo's linter set); the web is TypeScript (Bun 1.4.3, React 19, TypeScript 7 `tsc`, Vite 8, Tailwind 4, shadcn `radix-nova`, Storybook 11, type-aware oxlint and oxfmt with print width 120, no semicolons, double quotes). Toolchains are pinned in `mise.toml` and run through `mise exec --`. formula's CLI is Go, unlike dojo's Rust.
+
+## 3. Nothing is published (2026-12-04)
+
+No npm or Bun publishing, no Go module consumers outside the organization, no semver promises, no CHANGELOG, no deprecation shims: a change to shared code updates its consumers in the same piece of work (RULES.md MOD-9, LIC-3). Every `package.json` is `"private": true`, `"license": "UNLICENSED"` in private repositories. dojo's licence tiers, CLA and noncommercial notice are dropped.
+
+## 4. Visibility and licences per repository (2026-12-04)
+
+Private repositories carry no licence file. `redroid` is public Apache-2.0 like upstream redroid and holtdroid-redroid, with a `NOTICE` for third-party parts. The registry records visibility and licence; `LIC-FILES` checks them.
+
+## 5. `make check` is the gate (2026-12-04)
+
+As in holtdroid and Molo, not dojo's `mise run check`. It runs `formula check "$PWD"`; `SHARED-GATE` parses the Makefile's `check` target and its prerequisites to verify that.
+
+## 6. English docs, Russian conversation (2026-12-04)
+
+Every tracked file is in English. The language of conversation lives in `AGENTS.local.md`, which is gitignored with `CLAUDE.local.md`.
+
+## 7. Per-repository documents (2026-12-04)
+
+README.md, AGENTS.md (first paragraph links docs/RULES.md), CLAUDE.md (`@docs/RULES.md`, `@AGENTS.md`, `@AGENTS.local.md`), docs/PLAN.md, docs/ARCHITECTURE.md, docs/DECISIONS.md, docs/QUESTIONS.md (each question with a recommended answer), and a README.md per Go package or TypeScript workspace package.
+
+## 8. formula.toml and registry.toml (2026-12-04)
+
+Each repository declares `[repo] name`; the registry lists status (active, planned, retired), stack (go, ts, go+ts, image), visibility and deps. Registered at the start: formula (go, private), label (ts, private), redroid (image, public, planned), molo (go+ts, public, planned, becomes popcan, deps label), molo-relay (go, planned).
+
+## 9. Commit style and comments (2026-12-04)
+
+Conventional Commits, one line, no body, no trailers. Almost no code comments.
+
+## 10. UI verification without browsers (2026-12-04)
+
+UI is verified by types, lint, tests and reasoning; never a headless browser or a Storybook screenshot. Probing a running Storybook's `index.json` with curl is fine (RULES.md VERIFY-1).
+
+## 11. Placeholders (2026-12-04)
+
+Tracked files use reserved names only (`example.com`, `*.example`, `*.test`). No real domain or address of the maintainer's infrastructure; `popcan.app` itself may appear (RULES.md SEC-4).
+
+## 12. Hardened CI, images only from CI (2026-12-04)
+
+Actions pinned by full SHA, `permissions: {}` with per-job grants, `persist-credentials: false`, private sibling checkouts through `POPCAN_CHECKOUT_TOKEN`. Images go only from CI to `ghcr.io/popcan-app/*`, pinned by digest, built for amd64 and arm64.
+
+## 13. Popcan's own redroid images (2026-12-04)
+
+Popcan ships `ghcr.io/popcan-app/redroid:<android>`, derived from holtdroid-redroid: replaced system apps removed physically, the AOSP WebView replaced by holtdroid/chromium-builds' WebView, Chromium preinstalled as a system app and default browser. formula's IMG rules cover such repositories: digests, downloads pinned by version and SHA-256 and guarded, both architectures, a prune stage, registry build cache, licences in NOTICE and in the image, verification by booting.
+
+## 14. At most three parallel agents per task (2026-12-04)
+
+Recorded as RULES.md WORK-7.
+
+## 15. Rules adapted from dojo v5 (2026-12-04)
+
+Kept: AGT, WORK, most of MOD, DOC, TEST, SEC, STYLE, REL, EXC, with Rust mechanisms mapped to Go and Bun (fuzzing with `testing.F`, `testdata/`, `forbidigo` instead of the anyhow check, `os.Root` for confinement). Dropped: licence tiers and their checks (`LIC-MANIFEST`, `LIC-PUBLISH`, `LIC-CLA`), `MOD-KIND` and per-package kinds, `MOD-15`, `SHARED-DENY` and `deny.toml`. Added: GEN, DB, IMG, UI, VERIFY and WORK-7. LIC is renumbered: LIC-1 registry, LIC-2 licence files, LIC-3 nothing published, LIC-4 dependency direction, LIC-5 third-party code.
+
+## 16. Guarantees live in READMEs, not doc comments (2026-12-04)
+
+dojo's MOD-8 requires doc comments on every public item; the maintainer's rule is almost no comments, and Molo disables revive's `exported`. MOD-8 now puts guarantees in the module README (DOC-1), and the templates keep `exported` off.
+
+## 17. Checks implemented in stage 1 (2026-12-04)
+
+The cheap, deterministic ones: CFG-MISSING, CFG-INVALID, CFG-UNUSED-ALLOW, RULES-COPY, RULES-AGENTS, SHARED-SCRIPTS, SHARED-GATE, MOD-MANIFEST, MOD-DOCS, TEST-PRESENT, TEST-FUZZ, PKG-PRIVATE, LIC-FILES, DEP-DIRECTION, GO-WORK, IMG-PIN, IMG-ROOT, SEC-UNSAFE, UI-STORIES, UI-TOKENS, REPO-READ. `SHARED-GATE` is an error, not dojo's warning, because the gate is decided. dojo's `DEP-UNKNOWN` warning is folded into `DEP-DIRECTION` as an error: every sibling must be registered. `MOD-MANIFEST`, `TEST-FUZZ` and `IMG-ROOT` were added beyond the brief's list because they cost a few lines each and close gaps (a broken manifest must not silently skip checks; fuzzing is on by default; IMG-2 needs a signal). `IMG-ROOT` is a warning because formula cannot see a base image's default user.
+
+## 18. GO-WORK reads .gitignore, not git (2026-12-04)
+
+"`go.work` is never committed" cannot be checked without git, and an uncommitted `go.work` from `make work` must not fail `make check` locally. The check therefore requires `.gitignore` to list `go.work` and `go.work.sum`, and forbids local-path `replace` directives.
+
+## 19. testdata is never walked (2026-12-04)
+
+Go ignores `testdata/`, and fixtures there must be free to break the rules (formula's own fixture repositories do). The walk skips it like `node_modules`, `.git`, `dist` and `storybook-static`.
+
+## 20. Go sources are scanned with go/scanner (2026-12-04)
+
+`SEC-UNSAFE` finds `import "unsafe"`, `import "C"` and `//go:linkname` from Go's own tokenizer, so strings and comments neither hide nor fake a match and broken files still scan. TypeScript goes through `internal/lex`, which blanks comments and literals first (dojo's approach).
+
+## 21. UI-TOKENS counts script matches only inside literals (2026-12-04)
+
+Colours in TypeScript live in strings (class names, style values); counting matches only inside string and template literals keeps private class fields (`#add`) and identifiers from being reported. CSS is matched everywhere outside comments. `packages/tokens/` is the only place raw colours may live.
+
+## 22. Shared scripts: check-fast, fuzz, siblings-refs (2026-12-04)
+
+`check-fast.sh` and `fuzz.sh` are rewritten for Go and Bun (dojo's were cargo-specific); `siblings-refs.sh` is dojo's unchanged, being plain bash. dojo's `check-unsafe.sh` is dropped (the CLI's `SEC-UNSAFE` covers it) and `check-ci-siblings.sh` waits for the `DEP-PINS` work. `formula sync` installs `check-fast.sh` in Go and TypeScript repositories, `fuzz.sh` where Go fuzzing is on, `siblings-refs.sh` where `siblings.toml` exists.
+
+## 23. formula runs from the sibling checkout through mise (2026-12-04)
+
+Repositories run `mise exec -C ../formula -- go run ./cmd/formula check "$PWD"` (or an installed `formula`), so nothing is installed and the pinned Go is used even in TypeScript repositories. CI checks formula out beside the repository at the `siblings.toml` pin. A `go run github.com/popcan-app/formula/cmd/formula@<sha>` form was rejected: it needs `GOPRIVATE` and a token in every developer environment for a private module.
+
+## 24. formula fuzzes itself (2026-12-04)
+
+formula parses untrusted repositories, so `[checks] fuzz` stays on: `FuzzParse` (config), `FuzzBlankJS` (lexer) and `FuzzScanners` (Go, TypeScript, CSS, Makefile, Dockerfile and package.json scanners).

@@ -1,0 +1,22 @@
+repo badgo: 19 errors, 2 warnings
+error DEP-DIRECTION go.mod: depends on ghost, which is not in the registry
+error DEP-DIRECTION go.mod: depends on retired old
+error GO-WORK .gitignore: does not list go.work
+error GO-WORK .gitignore: does not list go.work.sum
+error GO-WORK go.mod: replaces github.com/popcan-app/kit with the local path ../kit
+error IMG-PIN Dockerfile: line 1: FROM golang:1.27 is not pinned by @sha256 digest
+error IMG-PIN Dockerfile: line 4: FROM $BASE uses a build argument without a default, so the pin cannot be verified
+error IMG-PIN Dockerfile: line 5: FROM alpine:3.22 is not pinned by @sha256 digest
+error LIC-FILES LICENSE: a private repository carries no license file
+error MOD-DOCS pkg: Go package without README.md
+error RULES-AGENTS AGENTS.md: the first paragraph does not link docs/RULES.md
+error RULES-AGENTS CLAUDE.md: missing or not a regular file
+error RULES-COPY docs/RULES.md: differs from the copy embedded in formula
+error SEC-UNSAFE pkg/a.go: line 5 imports "unsafe"
+error SEC-UNSAFE pkg/a.go: line 8 uses //go:linkname
+error SEC-UNSAFE pkg/b.go: line 4 imports "C" (cgo)
+error SHARED-GATE Makefile: the check target does not run formula check
+error SHARED-SCRIPTS scripts/fuzz.sh: differs from formula's shared/fuzz.sh
+error TEST-FUZZ : fuzz is enabled but no _test.go has a func FuzzX(f *testing.F)
+warning IMG-ROOT Dockerfile: line 5: the final stage runs as root (no USER, or USER root)
+warning TEST-PRESENT pkg: Go package without a _test.go

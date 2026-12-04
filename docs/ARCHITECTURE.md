@@ -1,0 +1,64 @@
+# Architecture
+
+## Pieces
+
+| Piece | Role |
+| --- | --- |
+| `docs/RULES.md` | The rules. Embedded into the binary; `formula sync` writes it byte-identical into every repository and `RULES-COPY` compares against the embedded copy. |
+| `registry.toml` | Every repository: status, stack, visibility, licence, allowed sibling deps, the name a planned move gives it. Embedded; parsed and validated at start (no cycles, no unknown or retired deps). |
+| `shared/*.sh` | Scripts installed byte-identical into `scripts/` (`check-fast.sh`, `fuzz.sh`, `siblings-refs.sh`). Embedded. |
+| `templates/` | Starting points copied once and then owned by each repository. Not embedded; nothing checks them byte for byte. |
+| `formula.go` | The root package: `//go:embed` of the three embedded pieces and `Assets()`, which parses the registry once per run. |
+| `cmd/formula` | The CLI (cobra), the only composition root. |
+| `internal/check` | The checks, the catalog of check ids, the workspace report. |
+| `internal/install` | The sync plan and its application. |
+| `internal/config` | `formula.toml` and registry parsers. |
+| `internal/repo` | The bounded, symlink-free view of a repository directory. |
+| `internal/lex` | Blanking of comments and literals in TypeScript and CSS. |
+
+Direction: `cmd/formula` → root package → `internal/check` → `internal/config`, `internal/repo`, `internal/lex`; `internal/install` → `internal/check` (paths and the agent-line logic), `internal/config`, `internal/repo`. No package below `cmd/` writes to stdout, reads the environment or exits.
+
+## Data flow of `formula check PATH`
+
+1. `Assets()` gives the rules bytes, the parsed registry and the shared scripts.
+2. `repo.Open` walks PATH once through `os.Root`: sorted, breadth-first, symlinks listed but never followed, `.git`, `node_modules`, `dist`, `storybook-static` and `testdata` skipped, at most 200 000 entries and 64 levels.
+3. `formula.toml` gives the repository name (else the directory name), `[checks]` and `[[allow]]`; the registry entry for that name gives visibility, stack and deps.
+4. Each check reads only what it needs, with size limits, and appends findings. Manifests (`go.mod` via `golang.org/x/mod/modfile`, `package.json` via `encoding/json`) are parsed once and shared by the module, package, licence and dependency checks.
+5. `[[allow]]` entries move findings to `Excused`; unused entries become warnings; findings are sorted and deduplicated; errors set the exit code.
+
+`formula sync` uses the same repository view to classify each planned file as create, update or unchanged, refuses the plan if any target or parent is a symlink or a non-directory, and writes inside the root only.
+
+`formula report WORKSPACE` runs the check on every subdirectory with a `formula.toml` or a registered name, then lists registered repositories that are absent (planned ones as "not created", active ones as "missing").
+
+## Trust model
+
+The repository being checked is untrusted input (SEC-2): a branch from anyone can carry a hostile `formula.toml`, symlinks out of the tree, giant or binary files, deep trees, malformed manifests. Therefore:
+
+- nothing outside the repository is opened, and no symlink is followed (Go's `os.Root` plus a component-wise `Lstat` before every read);
+- every read has a size cap, the walk has entry and depth caps, and hitting a cap is a `REPO-READ` error rather than a silent partial check;
+- parsers never panic on input: TOML and JSON decoders, `modfile`, `go/scanner`, the hand-written Makefile, Dockerfile and TypeScript scanners, all fuzzed;
+- siblings are resolved lexically from paths and module names; formula never opens `../<name>` while checking a repository;
+- only Go's RE2 regular expressions are used (SEC-11).
+
+`formula sync` writes only `docs/RULES.md` and `scripts/*.sh` and only after the whole plan validated; it never edits `AGENTS.md` or `CLAUDE.md`, it prints the lines they need.
+
+## How other repositories run formula
+
+Without installing it: the formula checkout beside the repository, through mise so the pinned Go is used:
+
+```sh
+mise exec -C ../formula -- go run ./cmd/formula check "$PWD"
+```
+
+The `formula` target of `templates/Makefile-*` prefers an installed `formula` and falls back to that command. In CI, `templates/ci.yml` checks formula out beside the repository at the commit pinned in `siblings.toml` (REL-4) with the read-only `POPCAN_CHECKOUT_TOKEN`, and the nightly canary checks out formula's default branch instead, so a rules change that would break a repository shows up before the pin moves.
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| entries walked | 200 000 |
+| directory depth | 64 |
+| file read | 4 MiB |
+| `formula.toml`, `go.mod`, `package.json` | 1 MiB |
+| Makefile prerequisite targets followed | 256 |
+| Makefile variable expansion depth | 4 |

@@ -1,0 +1,54 @@
+[repos.goodgo]
+status = "active"
+stack = "go"
+visibility = "private"
+deps = ["kit"]
+
+[repos.badgo]
+status = "active"
+stack = "go"
+visibility = "private"
+deps = ["kit"]
+
+[repos.kit]
+status = "active"
+stack = "go"
+visibility = "private"
+deps = []
+
+[repos.old]
+status = "retired"
+stack = "ts"
+visibility = "private"
+deps = []
+
+[repos.label]
+status = "active"
+stack = "ts"
+visibility = "private"
+deps = []
+
+[repos.goodts]
+status = "active"
+stack = "ts"
+visibility = "private"
+deps = []
+
+[repos.badts]
+status = "active"
+stack = "ts"
+visibility = "private"
+deps = []
+
+[repos.allowed]
+status = "active"
+stack = "go"
+visibility = "private"
+deps = []
+
+[repos.img]
+status = "planned"
+stack = "image"
+visibility = "public"
+license = "Apache-2.0"
+deps = []

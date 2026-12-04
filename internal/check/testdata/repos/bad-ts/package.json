@@ -1,0 +1,16 @@
+{
+  "name": "badts",
+  "license": "MIT",
+  "publishConfig": {"access": "public"},
+  "workspaces": ["packages/*", "packages/**/deep", "missing"],
+  "dependencies": {
+    "a": "file:../old/packages/a",
+    "b": "link:b",
+    "c": "../../escape",
+    "d": "github:popcan-app/ghost#main",
+    "e": "git+https://github.com/Popcan-App/label.git",
+    "f": "file:../goodts/packages/x",
+    "g": "github:someone/else",
+    "h": "file:./vendor/h"
+  }
+}

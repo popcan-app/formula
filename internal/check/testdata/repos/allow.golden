@@ -1,0 +1,6 @@
+repo allowed: 3 errors, 1 warnings
+error CFG-INVALID formula.toml: [[allow]] cannot excuse SEC-UNSAFE
+error CFG-INVALID formula.toml: [[allow]] names unknown check "NOPE-1"
+error SEC-UNSAFE unsafe-allowlist.txt: lists missing.go, which is not a regular file of the repository
+warning CFG-UNUSED-ALLOW formula.toml: [[allow]] IMG-PIN at "images" covered no finding
+excused MOD-DOCS gen: Go package without README.md (generated)
