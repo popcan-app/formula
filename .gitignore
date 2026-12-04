@@ -10,3 +10,4 @@ storybook-static/
 AGENTS.local.md
 CLAUDE.local.md
 .DS_Store
+!internal/check/testdata/repos/**/dist/
