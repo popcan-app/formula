@@ -48,7 +48,7 @@ Tracked files use reserved names only (`example.com`, `*.example`, `*.test`). No
 
 ## 12. Hardened CI, images only from CI (2026-12-04)
 
-Actions pinned by full SHA, `permissions: {}` with per-job grants, `persist-credentials: false`, private sibling checkouts through `POPCAN_CHECKOUT_TOKEN`. Images go only from CI to `ghcr.io/popcan-app/*`, pinned by digest, built for amd64 and arm64.
+Actions pinned by full SHA, `permissions: {}` with per-job grants, `persist-credentials: false`, private sibling checkouts through each sibling's read-only deploy key (`<SIBLING>_DEPLOY_KEY`; GitHub Free gives private repositories no organization secrets, so the secret is set per repository). Images go only from CI to `ghcr.io/popcan-app/*`, pinned by digest, built for amd64 and arm64.
 
 ## 13. Popcan's own redroid images (2026-12-04)
 

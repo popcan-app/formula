@@ -50,7 +50,7 @@ Without installing it: the formula checkout beside the repository, through mise 
 mise exec -C ../formula -- go run ./cmd/formula check "$PWD"
 ```
 
-The `formula` target of `templates/Makefile-*` prefers an installed `formula` and falls back to that command. In CI, `templates/ci.yml` checks formula out beside the repository at the commit pinned in `siblings.toml` (REL-4) with the read-only `POPCAN_CHECKOUT_TOKEN`, and the nightly canary checks out formula's default branch instead, so a rules change that would break a repository shows up before the pin moves.
+The `formula` target of `templates/Makefile-*` prefers an installed `formula` and falls back to that command. In CI, `templates/ci.yml` checks formula out beside the repository at the commit pinned in `siblings.toml` (REL-4) with formula's read-only deploy key (`FORMULA_DEPLOY_KEY`), and the nightly canary checks out formula's default branch instead, so a rules change that would break a repository shows up before the pin moves.
 
 ## Limits
 
