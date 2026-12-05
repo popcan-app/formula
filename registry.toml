@@ -39,13 +39,24 @@ stack = "go+ts"
 visibility = "private"
 deps = ["label", "seam"]
 
-[repos.molo]
+[repos.contracts]
 status = "planned"
-stack = "go+ts"
+stack = "go"
 visibility = "public"
 license = "Apache-2.0"
-deps = ["label", "seam"]
-becomes = "popcan"
+deps = []
+
+[repos.translations]
+status = "planned"
+stack = "ts"
+visibility = "private"
+deps = []
+
+[repos.popcan]
+status = "active"
+stack = "go+ts"
+visibility = "private"
+deps = ["contracts", "device", "label", "translations"]
 
 [repos.molo-relay]
 status = "planned"
