@@ -2,7 +2,7 @@
 
 Read [docs/RULES.md](docs/RULES.md) first: the rules of every popcan-app repository. In this repository it is the source, not a copy. Then [docs/PLAN.md](docs/PLAN.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). [docs/DECISIONS.md](docs/DECISIONS.md) records what was decided and why; [docs/QUESTIONS.md](docs/QUESTIONS.md) lists what the maintainer still has to decide.
 
-formula holds the rules every popcan-app repository follows, the registry of those repositories, the templates and shared scripts they start from, and the `formula` CLI that checks a repository against the rules and syncs the shared files into it. It never reads a sibling repository's files when checking another, never writes outside the repository it syncs, and never publishes anything. Its first users are `label` and the planned `redroid`, then Molo once it moves here as `popcan`.
+formula holds the rules every popcan-app repository follows, the registry of those repositories, the templates and shared scripts they start from, and the `formula` CLI that checks a repository against the rules and syncs the shared files into it. It never reads a sibling repository's files when checking another, never writes outside the repository it syncs, and never publishes anything. Its first users are `label` and the planned `redroid`, then `popcan`.
 
 Status: rules v1, registry, templates, shared scripts and the CLI (`check`, `sync`, `report`, `rules`) with the checks listed in [docs/CHECKS.md](docs/CHECKS.md) exist. `formula siblings bump`, `DEP-PINS` and the other checks in [docs/PLAN.md](docs/PLAN.md) do not. Run `make check` before considering a change done.
 

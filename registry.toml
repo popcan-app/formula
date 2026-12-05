@@ -55,7 +55,7 @@ visibility = "public"
 license = "Apache-2.0"
 deps = ["contracts", "device", "label", "translations"]
 
-[repos.molo-relay]
+[repos.relay]
 status = "planned"
 stack = "go"
 visibility = "private"

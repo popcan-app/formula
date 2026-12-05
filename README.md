@@ -34,6 +34,6 @@ formula rules                               # print the rules
 ## Docs
 
 - [AGENTS.md](AGENTS.md): how to work in this repository
-- [docs/PLAN.md](docs/PLAN.md): what exists, what comes next (redroid images, the kit's stage 2, Molo's move)
+- [docs/PLAN.md](docs/PLAN.md): what exists, what comes next (redroid images, the kit's stage 2)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): packages, data flow, trust model
 - [docs/DECISIONS.md](docs/DECISIONS.md), [docs/QUESTIONS.md](docs/QUESTIONS.md)

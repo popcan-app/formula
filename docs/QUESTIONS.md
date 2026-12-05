@@ -2,13 +2,13 @@
 
 What only the maintainer can decide, each with a recommended answer. An answered question moves to [DECISIONS.md](DECISIONS.md).
 
-## 1. Visibility of molo-relay
+## 1. Visibility of relay
 
-The registry lists molo-relay as private because the brief gave no visibility. Popcan's own repository is public since 2026-12-05 (DECISIONS.md 28). Recommended: private until the relay's protocol is stable; a public relay can be self-hosted, which may matter later.
+The registry lists relay as private because the brief gave no visibility. Popcan's own repository is public since 2026-12-05 (DECISIONS.md 28). Recommended: private until the relay's protocol is stable; a public relay can be self-hosted, which may matter later.
 
-## 3. Where Molo's Rust `link/` sidecar lives
+## 3. Where a Rust sidecar would live
 
-The rules know Go and TypeScript only. Recommended: its own repository `link` (stack would need a `rust` value and a Cargo template) once Molo moves; until then it stays a nested directory of popcan, with the exception to STYLE-5 recorded in popcan's DECISIONS.md.
+The rules know Go and TypeScript only. Recommended: if popcan needs a Rust sidecar, give it its own repository (stack would need a `rust` value and a Cargo template); until then it stays a nested directory of popcan, with the exception to STYLE-5 recorded in popcan's DECISIONS.md.
 
 ## 4. Installing formula versus running it from the checkout
 

@@ -23,7 +23,7 @@ func TestAssets(t *testing.T) {
 			t.Errorf("shared/%s missing or without a bash shebang", name)
 		}
 	}
-	for _, name := range []string{"formula", "label", "device", "popcan", "molo-relay"} {
+	for _, name := range []string{"formula", "label", "device", "popcan", "relay"} {
 		if _, ok := a.Registry.Repos[name]; !ok {
 			t.Errorf("registry lacks %s", name)
 		}

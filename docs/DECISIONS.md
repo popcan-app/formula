@@ -4,11 +4,11 @@ Numbered and dated. A later decision supersedes an earlier one by number, never 
 
 ## 1. Popcan, the popcan-app organization, two repositories first (2026-12-04)
 
-Molo is renamed Popcan; the GitHub organization is popcan-app and the domain popcan.app. Stage 1 creates two private repositories, `formula` (rules) and `label` (UI kit with Storybook). No code, tokens or files move from Molo in stage 1, and no image is built: the redroid image repository exists only as a registry entry, rules and a plan.
+The product is named Popcan; the GitHub organization is popcan-app and the domain popcan.app. Stage 1 creates two private repositories, `formula` (rules) and `label` (UI kit with Storybook). No code, tokens or files are carried over from earlier projects in stage 1, and no image is built: the redroid image repository exists only as a registry entry, rules and a plan.
 
 ## 2. Go and TypeScript (2026-12-04)
 
-Backends and CLIs are Go (1.27.2, golangci-lint 2.14.0 with Molo's linter set); the web is TypeScript (Bun 1.4.3, React 19, TypeScript 7 `tsc`, Vite 8, Tailwind 4, shadcn `radix-nova`, Storybook 11, type-aware oxlint and oxfmt with print width 120, no semicolons, double quotes). Toolchains are pinned in `mise.toml` and run through `mise exec --`. formula's CLI is Go, unlike dojo's Rust.
+Backends and CLIs are Go (1.27.2, golangci-lint 2.14.0); the web is TypeScript (Bun 1.4.3, React 19, TypeScript 7 `tsc`, Vite 8, Tailwind 4, shadcn `radix-nova`, Storybook 11, type-aware oxlint and oxfmt with print width 120, no semicolons, double quotes). Toolchains are pinned in `mise.toml` and run through `mise exec --`. formula's CLI is Go, unlike dojo's Rust.
 
 ## 3. Nothing is published (2026-12-04)
 
@@ -16,11 +16,11 @@ No npm or Bun publishing, no Go module consumers outside the organization, no se
 
 ## 4. Visibility and licences per repository (2026-12-04)
 
-Private repositories carry no licence file. `redroid` is public Apache-2.0 like upstream redroid and holtdroid-redroid, with a `NOTICE` for third-party parts. The registry records visibility and licence; `LIC-FILES` checks them.
+Private repositories carry no licence file. `redroid` is public Apache-2.0 like upstream redroid, with a `NOTICE` for third-party parts. The registry records visibility and licence; `LIC-FILES` checks them.
 
 ## 5. `make check` is the gate (2026-12-04)
 
-As in holtdroid and Molo, not dojo's `mise run check`. It runs `formula check "$PWD"`; `SHARED-GATE` parses the Makefile's `check` target and its prerequisites to verify that.
+Not dojo's `mise run check`. It runs `formula check "$PWD"`; `SHARED-GATE` parses the Makefile's `check` target and its prerequisites to verify that.
 
 ## 6. English docs, Russian conversation (2026-12-04)
 
@@ -32,7 +32,7 @@ README.md, AGENTS.md (first paragraph links docs/RULES.md), CLAUDE.md (`@docs/RU
 
 ## 8. formula.toml and registry.toml (2026-12-04)
 
-Each repository declares `[repo] name`; the registry lists status (active, planned, retired), stack (go, ts, go+ts, image), visibility and deps. Registered at the start: formula (go, private), label (ts, private), redroid (image, public, planned), molo (go+ts, public, planned, becomes popcan, deps label), molo-relay (go, planned).
+Each repository declares `[repo] name`; the registry lists status (active, planned, retired), stack (go, ts, go+ts, image), visibility and deps. Registered at the start: formula (go, private), label (ts, private), redroid (image, public, planned), popcan (go+ts, public, planned, deps label), relay (go, planned).
 
 ## 9. Commit style and comments (2026-12-04)
 
@@ -52,7 +52,7 @@ Actions pinned by full SHA, `permissions: {}` with per-job grants, `persist-cred
 
 ## 13. Popcan's own redroid images (2026-12-04)
 
-Popcan ships `ghcr.io/popcan-app/redroid:<android>`, derived from holtdroid-redroid: replaced system apps removed physically, the AOSP WebView replaced by holtdroid/chromium-builds' WebView, Chromium preinstalled as a system app and default browser. formula's IMG rules cover such repositories: digests, downloads pinned by version and SHA-256 and guarded, both architectures, a prune stage, registry build cache, licences in NOTICE and in the image, verification by booting.
+Popcan ships `ghcr.io/popcan-app/redroid:<android>`, derived from upstream redroid: replaced system apps removed physically, the AOSP WebView replaced by holtdroid/chromium-builds' WebView, Chromium preinstalled as a system app and default browser. formula's IMG rules cover such repositories: digests, downloads pinned by version and SHA-256 and guarded, both architectures, a prune stage, registry build cache, licences in NOTICE and in the image, verification by booting.
 
 ## 14. At most three parallel agents per task (2026-12-04)
 
@@ -64,7 +64,7 @@ Kept: AGT, WORK, most of MOD, DOC, TEST, SEC, STYLE, REL, EXC, with Rust mechani
 
 ## 16. Guarantees live in READMEs, not doc comments (2026-12-04)
 
-dojo's MOD-8 requires doc comments on every public item; the maintainer's rule is almost no comments, and Molo disables revive's `exported`. MOD-8 now puts guarantees in the module README (DOC-1), and the templates keep `exported` off.
+dojo's MOD-8 requires doc comments on every public item; the maintainer's rule is almost no comments. MOD-8 now puts guarantees in the module README (DOC-1), and the templates keep `exported` off.
 
 ## 17. Checks implemented in stage 1 (2026-12-04)
 
@@ -112,4 +112,4 @@ The maintainer renamed the planned `redroid` repository to `device`: it holds mo
 
 ## 28. Every repository is public except portal (2026-12-05)
 
-Supersedes the private parts of 4. The maintainer decided on 2026-12-05 to make every popcan-app repository public under Apache-2.0 except `portal` (named `cannery` until its rename the same day), the popcan.app portal side, which stays private. The registry now lists formula, label, popcan and translations as public with `license = "Apache-2.0"`, next to device and contracts; each carries the official `LICENSE` text and names `Apache-2.0` in every `package.json` (LIC-2), stays `"private": true` because nothing is published (LIC-3), and lists third-party material in `NOTICE` where it needs attribution (LIC-5). molo-relay is planned and stays private until it exists. Changing the GitHub visibility is the maintainer's step.
+Supersedes the private parts of 4. The maintainer decided on 2026-12-05 to make every popcan-app repository public under Apache-2.0 except `portal` (named `cannery` until its rename the same day), the popcan.app portal side, which stays private. The registry now lists formula, label, popcan and translations as public with `license = "Apache-2.0"`, next to device and contracts; each carries the official `LICENSE` text and names `Apache-2.0` in every `package.json` (LIC-2), stays `"private": true` because nothing is published (LIC-3), and lists third-party material in `NOTICE` where it needs attribution (LIC-5). relay is planned and stays private until it exists. Changing the GitHub visibility is the maintainer's step.
