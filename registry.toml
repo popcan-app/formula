@@ -24,7 +24,7 @@ status = "active"
 stack = "image"
 visibility = "public"
 license = "Apache-2.0"
-deps = []
+deps = ["translations"]
 
 [repos.cannery]
 status = "active"
