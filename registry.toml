@@ -40,8 +40,8 @@ license = "Apache-2.0"
 deps = []
 
 [repos.translations]
-status = "planned"
-stack = "ts"
+status = "active"
+stack = "go"
 visibility = "private"
 deps = []
 
