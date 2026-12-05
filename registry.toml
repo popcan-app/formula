@@ -10,13 +10,15 @@
 [repos.formula]
 status = "active"
 stack = "go"
-visibility = "private"
+visibility = "public"
+license = "Apache-2.0"
 deps = []
 
 [repos.label]
 status = "active"
 stack = "ts"
-visibility = "private"
+visibility = "public"
+license = "Apache-2.0"
 deps = []
 
 [repos.device]
@@ -42,13 +44,15 @@ deps = []
 [repos.translations]
 status = "active"
 stack = "go"
-visibility = "private"
+visibility = "public"
+license = "Apache-2.0"
 deps = []
 
 [repos.popcan]
 status = "active"
 stack = "go+ts"
-visibility = "private"
+visibility = "public"
+license = "Apache-2.0"
 deps = ["contracts", "device", "label", "translations"]
 
 [repos.molo-relay]

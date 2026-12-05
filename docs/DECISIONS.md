@@ -109,3 +109,7 @@ Supersedes 19. Skipping `dist` and `testdata` at any depth let `internal/dist/*.
 ## 27. The redroid repository is named device (2026-12-04)
 
 The maintainer renamed the planned `redroid` repository to `device`: it holds more than a redroid patch set (the Popcan system app, fake biometric HALs, the keyboard, the device control protocol). The registry entry is `device`, active, still an image repository meant to be public under Apache-2.0; its image is `ghcr.io/popcan-app/device:<android>`. Mentions of redroid images elsewhere in these docs mean this repository.
+
+## 28. Every repository is public except cannery (2026-12-05)
+
+Supersedes the private parts of 4. The maintainer decided on 2026-12-05 to make every popcan-app repository public under Apache-2.0 except `cannery`, the popcan.app portal side, which stays private. The registry now lists formula, label, popcan and translations as public with `license = "Apache-2.0"`, next to device and contracts; each carries the official `LICENSE` text and names `Apache-2.0` in every `package.json` (LIC-2), stays `"private": true` because nothing is published (LIC-3), and lists third-party material in `NOTICE` where it needs attribution (LIC-5). molo-relay is planned and stays private until it exists. Changing the GitHub visibility is the maintainer's step.

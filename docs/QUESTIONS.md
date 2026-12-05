@@ -4,11 +4,7 @@ What only the maintainer can decide, each with a recommended answer. An answered
 
 ## 1. Visibility of molo-relay
 
-The registry lists molo-relay as private because the brief gave no visibility. Recommended: private until Popcan's own repository is public and the relay's protocol is stable; a public relay can be self-hosted, which may matter later.
-
-## 2. Molo is public Apache-2.0 and will vendor the private kit
-
-The registry lets molo (public) depend on label (private). A vendored copy of label inside public Molo publishes the kit's code under Molo's licence. Recommended: make label public under Apache-2.0 before Molo vendors its first component (stage 2), so the copy carries a licence it may; until then nothing is vendored and the question costs nothing.
+The registry lists molo-relay as private because the brief gave no visibility. Popcan's own repository is public since 2026-12-05 (DECISIONS.md 28). Recommended: private until the relay's protocol is stable; a public relay can be self-hosted, which may matter later.
 
 ## 3. Where Molo's Rust `link/` sidecar lives
 

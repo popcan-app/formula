@@ -9,7 +9,9 @@ The rules every repository of the popcan-app workspace follows, and the tool tha
 - [templates/](templates/README.md): files a new repository starts from
 - [shared/](shared): scripts installed byte-identical by `formula sync`
 
-Status: private, internal. Nothing here is published; the rules have no version promise beyond the `<!-- formula-rules vN -->` line.
+Status: public, internal tooling. Nothing here is published as a package; the rules have no version promise beyond the `<!-- formula-rules vN -->` line.
+
+Licensed under the [Apache License 2.0](LICENSE).
 
 ## Using it from another repository
 

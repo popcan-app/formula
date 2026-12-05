@@ -81,6 +81,7 @@ func TestSyncThenCheck(t *testing.T) {
 		"AGENTS.md":    "# Agent guide\n\nRead [docs/RULES.md](docs/RULES.md) first.\n",
 		"CLAUDE.md":    "@docs/RULES.md\n@AGENTS.md\n@AGENTS.local.md\n",
 		"Makefile":     "check:\n\tformula check \"$(CURDIR)\"\n",
+		"LICENSE":      "Apache License\nVersion 2.0, January 2004\n",
 	}
 	for p, c := range files {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, p)), 0o755); err != nil {
