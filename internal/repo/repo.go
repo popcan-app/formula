@@ -78,6 +78,11 @@ func Open(dir string) (*Repo, error) {
 	return r, nil
 }
 
+func (r *Repo) nested(rel string) bool {
+	_, err := r.root.Lstat(rel + "/.git")
+	return err == nil
+}
+
 func (r *Repo) Close() error { return r.root.Close() }
 
 func (r *Repo) Dir() string { return r.dir }
@@ -130,7 +135,7 @@ func (r *Repo) walk() {
 			default:
 				e.Kind = Other
 			}
-			if e.Kind == Dir && skip(it.rel, name, isPackage) {
+			if e.Kind == Dir && (skip(it.rel, name, isPackage) || r.nested(rel)) {
 				continue
 			}
 			r.entries[rel] = e

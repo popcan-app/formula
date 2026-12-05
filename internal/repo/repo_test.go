@@ -28,6 +28,10 @@ func setup(t *testing.T) (string, string) {
 		"web/src/testdata/u.ts":     "u",
 		"apps/x/storybook-static/i": "i",
 		"apps/x/package.json":       "{}",
+		".claude/worktrees/w/.git":  "gitdir: elsewhere",
+		".claude/worktrees/w/y.go":  "y",
+		"inner/.git/config":         "c",
+		"inner/z.go":                "z",
 	}
 	for p, c := range files {
 		full := filepath.Join(dir, p)
