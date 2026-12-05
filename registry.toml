@@ -28,7 +28,7 @@ visibility = "public"
 license = "Apache-2.0"
 deps = ["translations"]
 
-[repos.cannery]
+[repos.portal]
 status = "active"
 stack = "go+ts"
 visibility = "private"

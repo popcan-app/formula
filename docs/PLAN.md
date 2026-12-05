@@ -25,7 +25,7 @@ formula is the rules repository of popcan-app: the rules text, the registry, tem
    - `SHARED-DEPS`: Go repositories have a `vuln` target; TypeScript repositories have `bunfig.toml` with `exact = true`.
    - `MOD-EXIT`: `os.Exit`, `log.Fatal` and `panic` outside `cmd/` and tests (until then `forbidigo` in the template covers it).
    - `formula siblings bump [NAME...]` and `formula siblings status`, writing `siblings.toml` from the siblings' local HEADs (refusing dirty trees and warning on unpushed commits).
-3. **Public repositories (2026-12-05) — done.** Every repository except cannery is public under Apache-2.0 (DECISIONS.md 28): the registry says so, and formula, label, popcan and translations carry `LICENSE`, `Apache-2.0` in their `package.json` files and `NOTICE` where third-party material needs it.
+3. **Public repositories (2026-12-05) — done.** Every repository except portal is public under Apache-2.0 (DECISIONS.md 28): the registry says so, and formula, label, popcan and translations carry `LICENSE`, `Apache-2.0` in their `package.json` files and `NOTICE` where third-party material needs it.
 4. **CI for formula itself — when the repository is pushed.** `.github/workflows/ci.yml` runs `make check`, `make vuln` and the nightly fuzz job; it needs nothing beyond the default token.
 
 ## Next repositories
