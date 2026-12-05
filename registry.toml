@@ -26,21 +26,14 @@ visibility = "public"
 license = "Apache-2.0"
 deps = []
 
-[repos.seam]
-status = "active"
-stack = "go"
-visibility = "public"
-license = "Apache-2.0"
-deps = []
-
 [repos.cannery]
 status = "active"
 stack = "go+ts"
 visibility = "private"
-deps = ["label", "seam"]
+deps = ["contracts", "label"]
 
 [repos.contracts]
-status = "planned"
+status = "active"
 stack = "go"
 visibility = "public"
 license = "Apache-2.0"
