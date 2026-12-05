@@ -26,12 +26,25 @@ visibility = "public"
 license = "Apache-2.0"
 deps = []
 
+[repos.seam]
+status = "active"
+stack = "go"
+visibility = "public"
+license = "Apache-2.0"
+deps = []
+
+[repos.cannery]
+status = "active"
+stack = "go+ts"
+visibility = "private"
+deps = ["label", "seam"]
+
 [repos.molo]
 status = "planned"
 stack = "go+ts"
 visibility = "public"
 license = "Apache-2.0"
-deps = ["label"]
+deps = ["label", "seam"]
 becomes = "popcan"
 
 [repos.molo-relay]
