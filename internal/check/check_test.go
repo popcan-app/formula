@@ -27,10 +27,16 @@ func testAssets(t *testing.T) Assets {
 		t.Fatal(err)
 	}
 	shared := map[string][]byte{}
-	for _, n := range []string{"check-fast.sh", "fuzz.sh", "siblings-refs.sh"} {
+	for _, n := range []string{"check-cla.sh", "check-fast.sh", "fuzz.sh", "siblings-refs.sh"} {
 		shared[n] = read("shared/" + n)
 	}
-	return Assets{Rules: read("rules.md"), Registry: reg, Shared: shared}
+	return Assets{
+		Rules:        read("rules.md"),
+		Registry:     reg,
+		Shared:       shared,
+		Licenses:     map[string][]byte{config.Apache: read("licenses/apache.txt"), config.Shield: read("licenses/shield.md")},
+		Contributing: map[string][]byte{"CLA.md": read("contributing/CLA.md"), "CONTRIBUTING.md": read("contributing/CONTRIBUTING.md")},
+	}
 }
 
 func render(rep Report) string {
@@ -58,6 +64,8 @@ func TestRepos(t *testing.T) {
 		{"bad-ts", "badts", true},
 		{"allow", "allowed", true},
 		{"image", "img", true},
+		{"good-shield", "goodshield", false},
+		{"bad-shield", "badshield", true},
 		{"invalid", "invalid", true},
 		{"unnamed", "unnamed", false},
 		{"walk", "walk", true},

@@ -29,7 +29,7 @@ func TestCommands(t *testing.T) {
 		wantErr error
 		want    []string
 	}{
-		{"rules", []string{"rules"}, nil, []string{"<!-- formula-rules v1 -->", "## AGT"}},
+		{"rules", []string{"rules"}, nil, []string{"<!-- formula-rules v2 -->", "## AGT"}},
 		{"check fails on an empty repository", []string{"check", empty}, errFailed, []string{"error   RULES-COPY docs/RULES.md: missing", "fix: run formula sync", "warning CFG-MISSING (repository)"}},
 		{"sync dry run", []string{"sync", "--dry-run", empty}, nil, []string{"create    docs/RULES.md", "dry run: nothing written"}},
 		{"bad format", []string{"check", "--format", "xml", empty}, nil, nil},
@@ -82,6 +82,9 @@ func TestSyncThenCheck(t *testing.T) {
 		"CLAUDE.md":    "@docs/RULES.md\n@AGENTS.md\n@AGENTS.local.md\n",
 		"Makefile":     "check:\n\tformula check \"$(CURDIR)\"\n",
 		"LICENSE":      "Apache License\nVersion 2.0, January 2004\n",
+		"NOTICE":       "label\n" + check.ShieldNotice + "\n",
+
+		".github/workflows/ci.yml": "on: pull_request\njobs:\n  cla:\n    steps:\n      - run: bash scripts/check-cla.sh\n",
 	}
 	for p, c := range files {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, p)), 0o755); err != nil {

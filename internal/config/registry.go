@@ -24,14 +24,32 @@ type Registry struct {
 	Repos map[string]Entry
 }
 
+const (
+	Apache = "Apache-2.0"
+	Shield = "LicenseRef-PolyForm-Shield-1.0.0"
+)
+
 var (
 	statuses     = []string{"active", "planned", "retired"}
 	stacks       = []string{"go", "ts", "go+ts", "image"}
 	visibilities = []string{"private", "public"}
+	licenses     = []string{Apache, Shield}
 )
 
 func (e Entry) HasGo() bool { return e.Stack == "go" || e.Stack == "go+ts" }
 func (e Entry) HasTS() bool { return e.Stack == "ts" || e.Stack == "go+ts" }
+
+func (e Entry) Public() bool { return e.Visibility == "public" }
+
+func (e Entry) PackageLicense() string {
+	switch {
+	case !e.Public():
+		return "UNLICENSED"
+	case e.License == Shield:
+		return "SEE LICENSE IN LICENSE"
+	}
+	return e.License
+}
 
 func ParseRegistry(data []byte) (Registry, error) {
 	var raw struct {
@@ -83,6 +101,8 @@ func (r Registry) validate() error {
 			return fmt.Errorf("registry: %s: a public repository needs a license", name)
 		case e.Visibility == "private" && e.License != "":
 			return fmt.Errorf("registry: %s: a private repository has no license", name)
+		case e.Visibility == "public" && !slices.Contains(licenses, e.License):
+			return fmt.Errorf("registry: %s: license must be one of %s", name, strings.Join(licenses, ", "))
 		case e.Becomes != "" && !ValidName(e.Becomes):
 			return fmt.Errorf("registry: %s: becomes is not a valid name", name)
 		}

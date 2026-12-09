@@ -7,5 +7,13 @@ The rules text (docs/RULES.md), shared/siblings-refs.sh and the approach of
 internal/lex are adapted from peleda-app/dojo, which is dual-licensed under the
 MIT License and the Apache License, Version 2.0, by the same author.
 
+CLA.md is adapted from the Individual Contributor License Agreement 2.2 of the
+Apache Software Foundation, licensed under the Apache License, Version 2.0.
+
+shared/licenses/PolyForm-Shield-1.0.0.md is the official text of the PolyForm
+Shield License 1.0.0 by the PolyForm Project, copied unchanged so that formula
+can write it into the repositories licensed under it. It does not apply to
+formula.
+
 Go dependencies are fetched through go.mod and are not included in this
 repository; each carries its own licence.

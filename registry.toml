@@ -4,6 +4,7 @@
 # status:     active | planned | retired
 # stack:      go | ts | go+ts | image
 # visibility: private (no licence file) | public (license names the LICENSE text)
+# license:    Apache-2.0 | LicenseRef-PolyForm-Shield-1.0.0 (not on the SPDX list, hence LicenseRef)
 # deps:       sibling repositories this one may depend on (go.mod requires, package.json paths)
 # becomes:    the name a planned move or rename gives the repository
 
@@ -18,14 +19,14 @@ deps = []
 status = "active"
 stack = "ts"
 visibility = "public"
-license = "Apache-2.0"
+license = "LicenseRef-PolyForm-Shield-1.0.0"
 deps = []
 
 [repos.device]
 status = "active"
 stack = "image"
 visibility = "public"
-license = "Apache-2.0"
+license = "LicenseRef-PolyForm-Shield-1.0.0"
 deps = ["translations"]
 
 [repos.portal]
@@ -45,14 +46,14 @@ deps = []
 status = "active"
 stack = "go"
 visibility = "public"
-license = "Apache-2.0"
+license = "LicenseRef-PolyForm-Shield-1.0.0"
 deps = []
 
 [repos.popcan]
 status = "active"
 stack = "go+ts"
 visibility = "public"
-license = "Apache-2.0"
+license = "LicenseRef-PolyForm-Shield-1.0.0"
 deps = ["contracts", "device", "label", "translations"]
 
 [repos.relay]

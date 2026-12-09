@@ -57,11 +57,16 @@ func Make(dir string, a check.Assets) (Plan, error) {
 	} else {
 		p.Notes = append(p.Notes, "no formula.toml; copy templates/formula.toml and set [repo] name")
 	}
-	if _, ok := a.Registry.Repos[p.Repo]; !ok {
+	entry, ok := a.Registry.Repos[p.Repo]
+	if !ok {
 		p.Notes = append(p.Notes, fmt.Sprintf("%q is not in the registry; add it to formula's registry.toml", p.Repo))
 	}
 	targets := map[string][]byte{check.RulesPath: a.Rules}
-	for _, name := range Scripts(r, cfg, a) {
+	if entry.Public() {
+		maps.Copy(targets, check.LicenseFiles(entry, a))
+		maps.Copy(targets, a.Contributing)
+	}
+	for _, name := range Scripts(r, cfg, entry, a) {
 		targets["scripts/"+name] = a.Shared[name]
 	}
 	var bad []string
@@ -76,11 +81,16 @@ func Make(dir string, a check.Assets) (Plan, error) {
 	if len(bad) > 0 {
 		return Plan{}, errors.New("refusing to sync: " + strings.Join(bad, "; "))
 	}
+	if entry.License == config.Shield {
+		if notice, err := r.Read("NOTICE", 0); err != nil || !check.HasShieldNotice(notice) {
+			p.Notes = append(p.Notes, "NOTICE: add these two lines, and no other with their prefixes:\n"+check.ShieldNotice)
+		}
+	}
 	p.Notes = append(p.Notes, agentNotes(r)...)
 	return p, nil
 }
 
-func Scripts(r *repo.Repo, cfg config.Config, a check.Assets) []string {
+func Scripts(r *repo.Repo, cfg config.Config, entry config.Entry, a check.Assets) []string {
 	hasGo := r.Kind("go.mod") == repo.File
 	hasTS := r.Kind("package.json") == repo.File
 	want := map[string]bool{}
@@ -92,6 +102,9 @@ func Scripts(r *repo.Repo, cfg config.Config, a check.Assets) []string {
 	}
 	if r.Kind("siblings.toml") != repo.None {
 		want["siblings-refs.sh"] = true
+	}
+	if entry.Public() {
+		want["check-cla.sh"] = true
 	}
 	for name := range a.Shared {
 		if r.Kind("scripts/"+name) != repo.None {

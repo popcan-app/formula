@@ -11,7 +11,7 @@ formula is the rules repository of popcan-app: the rules text, the registry, tem
 ## Non-goals
 
 - Publishing anything (packages, modules, binaries). formula runs from a checkout or `go install`.
-- Licence tiers, contribution agreements, semver promises.
+- Licence tiers, semver promises.
 - Running a repository's own tools: `formula check` checks structure and pins, `make check` runs the tools.
 
 ## Phases
@@ -26,11 +26,12 @@ formula is the rules repository of popcan-app: the rules text, the registry, tem
    - `MOD-EXIT`: `os.Exit`, `log.Fatal` and `panic` outside `cmd/` and tests (until then `forbidigo` in the template covers it).
    - `formula siblings bump [NAME...]` and `formula siblings status`, writing `siblings.toml` from the siblings' local HEADs (refusing dirty trees and warning on unpushed commits).
 3. **Public repositories (2026-12-05) — done.** Every repository except portal is public under Apache-2.0 (DECISIONS.md 28): the registry says so, and formula, label, popcan and translations carry `LICENSE`, `Apache-2.0` in their `package.json` files and `NOTICE` where third-party material needs it.
-4. **CI for formula itself — when the repository is pushed.** `.github/workflows/ci.yml` runs `make check`, `make vuln` and the nightly fuzz job; it needs nothing beyond the default token.
+4. **PolyForm Shield and the contributor agreement (2026-12-09) — done in formula.** Rules v2 (DECISIONS.md 29, 30): popcan, device, label and translations move to the PolyForm Shield License 1.0.0, formula and contracts stay Apache-2.0, and every public repository carries the CLA, `CONTRIBUTING.md` and the `cla` job. Each repository follows with `formula sync` and its `siblings.toml` pin.
+5. **CI for formula itself — when the repository is pushed.** `.github/workflows/ci.yml` runs `make check`, `make vuln` and the nightly fuzz job; it needs nothing beyond the default token.
 
 ## Next repositories
 
-### redroid: Popcan's own Android images (planned, public, Apache-2.0)
+### redroid: Popcan's own Android images (now `device`, DECISIONS.md 27; PolyForm Shield since 29)
 
 `ghcr.io/popcan-app/redroid:<android>`, derived from upstream redroid, built for what Popcan needs. Not created in stage 1; formula already carries its rules (IMG-1 to IMG-8) and its registry entry.
 
@@ -39,7 +40,7 @@ formula is the rules repository of popcan-app: the rules text, the registry, tem
 - **Removed system apps.** Physically removed in a prune stage (IMG-5): QuickSearchBox, Calendar (the provider stays), Music, MusicFX, PhotoTable, BasicDreams, LiveWallpapersPicker, WallpaperCropper, EasterEgg, Traceur, DeviceAsWebcam, BookmarkProvider, BuiltInPrintService, PrintRecommendationService, Provision, ManagedProvisioning, DeviceDiagnostics, DynamicSystemInstallationService, AccessibilityMenu, MtpService. Kept for now: Launcher3QuickStep (recents and the HOME fallback until Popcan's home is baked in), Browser2 hidden (e2e uses `org.chromium.webview_shell` until it has its own fixture), LatinIME (until Popcan's IME ships), Contacts, Gallery2, DocumentsUI, Camera2, DeskClock, Settings, SystemUI, Telecom, TeleService, DeviceLock and every provider and shell tool. Packages inside APEXes (OnDevicePersonalization, FederatedCompute, rkpd, NFC, Health Connect) stay excluded through sysconfig.
 - **Prune stage.** A Debian stage copies the assembled root filesystem, deletes the removed apps and the old WebView's `oat/` and `lib/`, and is copied whole into `FROM scratch` with `ENTRYPOINT` and `CMD` repeated, because removing files in a later layer does not shrink the 700 MB base layer. File capabilities (`getcap /system/bin/run-as`) and xattrs are checked before and after.
 - **CI.** One job per Android version and architecture on native runners, pushed by digest and merged (`templates/image.yml`); cache in the registry (`type=registry,ref=ghcr.io/popcan-app/redroid:cache-<android>-<arch>,mode=max,ignore-error=true`), never the 10 GB GitHub Actions cache; provenance, SBOM, cosign and attestation from the `release` environment.
-- **Licences.** Apache-2.0 like redroid, with `NOTICE` listing redroid, AOSP, Chromium and WebView (BSD with their bundled licences), Mesa (MIT) and every other component, and the licence texts inside the image (IMG-6).
+- **Licences.** Popcan's own code under PolyForm Shield (DECISIONS.md 29), with `NOTICE` listing redroid (Apache-2.0), AOSP, Chromium and WebView (BSD with their bundled licences), Mesa (MIT) and every other component, and the licence texts inside the image (IMG-6).
 - **Verification.** Every change boots in a local container or Lima VM (IMG-8): packages present or gone, `dumpsys webviewupdate` shows the new provider, the browser role holder is Chromium, boot reaches home. Chromium 157+ needs a boot and WebGL test under software rendering before relying on it.
 - **Known costs and open points.** Chromium and WebView add about 640 MB uncompressed per architecture (unmeasured compressed; likely 250 to 350 MB), against the plan's 600 to 700 MB "lite" target; a smaller chromium-builds flavour is the lever. Whether WebViewUpdateService skips the factory version floor on debuggable builds, and whether `adb install -d` downgrades work, are unverified.
 - **First steps when it starts.** Create the repository from `templates/` (`Makefile-image`, `mise-image.toml`, `image.yml`, `ci.yml`), `formula.toml` with `[[allow]] IMG-ROOT` (Android init runs as root), `NOTICE`, `versions/<android>.env` and `versions/chromium.env` with the pins, then the prune and download stages; move the registry entry to `active`.

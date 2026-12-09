@@ -12,14 +12,18 @@ import (
 
 func assets(t *testing.T) check.Assets {
 	t.Helper()
-	reg, err := config.ParseRegistry([]byte("[repos.demo]\nstatus = \"active\"\nstack = \"go\"\nvisibility = \"private\"\n"))
+	reg, err := config.ParseRegistry([]byte("[repos.demo]\nstatus = \"active\"\nstack = \"go\"\nvisibility = \"private\"\n" +
+		"[repos.open]\nstatus = \"active\"\nstack = \"go\"\nvisibility = \"public\"\nlicense = \"Apache-2.0\"\n" +
+		"[repos.shield]\nstatus = \"active\"\nstack = \"go\"\nvisibility = \"public\"\nlicense = \"LicenseRef-PolyForm-Shield-1.0.0\"\n"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	return check.Assets{
-		Rules:    []byte("<!-- formula-rules v1 -->\n"),
-		Registry: reg,
-		Shared:   map[string][]byte{"check-fast.sh": []byte("fast\n"), "fuzz.sh": []byte("fuzz\n"), "siblings-refs.sh": []byte("refs\n")},
+		Rules:        []byte("<!-- formula-rules v1 -->\n"),
+		Registry:     reg,
+		Shared:       map[string][]byte{"check-cla.sh": []byte("cla\n"), "check-fast.sh": []byte("fast\n"), "fuzz.sh": []byte("fuzz\n"), "siblings-refs.sh": []byte("refs\n")},
+		Licenses:     map[string][]byte{config.Apache: []byte("apache\n"), config.Shield: []byte("shield\n")},
+		Contributing: map[string][]byte{"CLA.md": []byte("agreement\n"), "CONTRIBUTING.md": []byte("how\n")},
 	}
 }
 
@@ -75,6 +79,18 @@ func TestMake(t *testing.T) {
 			"create docs/RULES.md, unchanged scripts/fuzz.sh",
 			nil,
 		},
+		{
+			"public under apache",
+			map[string]string{"formula.toml": "[repo]\nname = \"open\"\n", "LICENSE": "apache\n"},
+			"create CLA.md, create CONTRIBUTING.md, unchanged LICENSE, create docs/RULES.md, create scripts/check-cla.sh",
+			nil,
+		},
+		{
+			"relicensed to shield",
+			map[string]string{"formula.toml": "[repo]\nname = \"shield\"\n", "LICENSE": "apache\n", "CLA.md": "agreement\n"},
+			"unchanged CLA.md, create CONTRIBUTING.md, update LICENSE, create LICENSES/Apache-2.0.txt, create docs/RULES.md, create scripts/check-cla.sh",
+			[]string{check.ShieldNotice},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -125,6 +141,29 @@ func TestApply(t *testing.T) {
 	}
 	if got := summary(again); strings.Contains(got, "create") || strings.Contains(got, "update") {
 		t.Errorf("second sync not idempotent: %s", got)
+	}
+}
+
+func TestShieldNoticeNote(t *testing.T) {
+	for _, tt := range []struct {
+		name, repo, notice string
+		want               bool
+	}{
+		{"missing lines", "shield", "demo\n", true},
+		{"lines present", "shield", "demo\n" + check.ShieldNotice + "\n", false},
+		{"apache", "open", "demo\n", false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			write(t, dir, map[string]string{"formula.toml": "[repo]\nname = \"" + tt.repo + "\"\n", "NOTICE": tt.notice})
+			p, err := Make(dir, assets(t))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := strings.Contains(strings.Join(p.Notes, "\n"), "NOTICE"); got != tt.want {
+				t.Errorf("note = %v, want %v: %q", got, tt.want, p.Notes)
+			}
+		})
 	}
 }
 

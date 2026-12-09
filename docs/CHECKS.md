@@ -30,6 +30,7 @@ An entry needs a non-empty reason and a clean relative path; an unknown check id
 | `TEST-FUZZ` | error | TEST-7, EXC-4 |
 | `PKG-PRIVATE` | error | LIC-3 |
 | `LIC-FILES` | error | LIC-2 |
+| `LIC-CLA` | error | LIC-6 |
 | `DEP-DIRECTION` | error | LIC-4 |
 | `GO-WORK` | error | STYLE-6 |
 | `IMG-PIN` | error | IMG-1 |
@@ -61,7 +62,7 @@ An `[[allow]]` entry covered no finding. **Fix:** remove the stale entry. Not it
 
 ## SHARED-SCRIPTS (error)
 
-A file `scripts/check-fast.sh`, `scripts/fuzz.sh` or `scripts/siblings-refs.sh` exists and is not byte-identical to formula's `shared/` copy, or is not a regular file. Required: `scripts/fuzz.sh` in a repository with a root `go.mod` and fuzzing enabled; `scripts/siblings-refs.sh` when `siblings.toml` exists. A missing `scripts/check-fast.sh` is no finding. **Fix:** `formula sync`; improvements go to formula.
+A file `scripts/check-fast.sh`, `scripts/fuzz.sh`, `scripts/siblings-refs.sh` or `scripts/check-cla.sh` exists and is not byte-identical to formula's `shared/` copy, or is not a regular file. Required: `scripts/fuzz.sh` in a repository with a root `go.mod` and fuzzing enabled; `scripts/siblings-refs.sh` when `siblings.toml` exists; `scripts/check-cla.sh` in a public repository. A missing `scripts/check-fast.sh` is no finding. **Fix:** `formula sync`; improvements go to formula.
 
 ## SHARED-GATE (error)
 
@@ -89,7 +90,18 @@ A `package.json` anywhere in the tree lacks `"private": true` or has `publishCon
 
 ## LIC-FILES (error)
 
-Skipped when the repository is not in the registry. Private: a root file named `LICENSE`, `LICENCE` or `COPYING`, alone or followed by `.` or `-` and anything (case-insensitive: `License.md`, `licence-mit`, `COPYING.txt`), exists; a `package.json` has no `license` or one other than `UNLICENSED`. Public: no `LICENSE` or `LICENCE` (`.md`, `.txt`, any case) at the root, or it does not read as the registry's licence (`Apache-2.0`: "Apache License" and "Version 2.0"; `MIT`: "Permission is hereby granted"; other licences are not inspected); a `package.json` whose `license` is not the registry's; a repository whose stack is `image` has no `NOTICE`. **Fix:** remove the licence file or add the official text; set `license` in every `package.json`; write `NOTICE`.
+Skipped when the repository is not in the registry. Private: a root file named `LICENSE`, `LICENCE` or `COPYING`, alone or followed by `.` or `-` and anything (case-insensitive: `License.md`, `licence-mit`, `COPYING.txt`), exists; a `package.json` has no `license` or one other than `UNLICENSED`. Public:
+
+- `LICENSE` is missing, not a regular file, or not byte-identical to the official text of the registry's licence embedded in formula (`Apache-2.0`: formula's own `LICENSE`; `LicenseRef-PolyForm-Shield-1.0.0`: `shared/licenses/PolyForm-Shield-1.0.0.md`);
+- a `package.json` whose `license` is not `Apache-2.0`, or `SEE LICENSE IN LICENSE` under PolyForm Shield;
+- a repository whose stack is `image` has no `NOTICE`;
+- under PolyForm Shield, `LICENSES/Apache-2.0.txt` is missing or not the official text; `NOTICE` is missing, lacks the exact `Required Notice:` or `Licensor Line of Business:` line of LIC-2, has them apart or in the other order, or has another line starting with `Required Notice:` or `Licensor Line of Business:`.
+
+**Fix:** `formula sync` writes the licence texts and prints the `NOTICE` lines; set `license` in every `package.json`; in a private repository remove the licence file.
+
+## LIC-CLA (error)
+
+Only in a public repository of the registry. `CLA.md` or `CONTRIBUTING.md` is missing, not a regular file, or not byte-identical to formula's copy; or no line of a root `.github/workflows/*.yml` or `*.yaml` that is not a comment names `scripts/check-cla.sh`. Whether that job runs on `pull_request` with `contents: read` only, and who accepted, is the job itself and review. **Fix:** `formula sync`, and copy the `cla` job of `templates/ci.yml` into a workflow that runs on `pull_request`.
 
 ## DEP-DIRECTION (error)
 

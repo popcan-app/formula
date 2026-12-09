@@ -2,7 +2,7 @@
 # with formula beside it, pinned in siblings.toml (`formula = "<40-hex commit>"`), so `make formula`
 # finds ../formula. Add one checkout per other sibling CI needs, pinned the same way (REL-4).
 # Secrets: FORMULA_DEPLOY_KEY, the private half of a read-only deploy key of popcan-app/formula (REL-3).
-# Drop the vuln and fuzz jobs in a repository without Go.
+# Drop the vuln and fuzz jobs in a repository without Go, and the cla job in a private one (LIC-6).
 name: CI
 
 on:
@@ -70,6 +70,58 @@ jobs:
             ~/.bun/install/cache
           key: deps-${{ runner.os }}-${{ hashFiles('{repo}/go.sum', '{repo}/bun.lock', 'formula/go.sum') }}
           restore-keys: deps-${{ runner.os }}-
+      - run: mise exec -- make check
+
+  cla:
+    name: Contributor agreement
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: "{repo}"
+          fetch-depth: 2
+          persist-credentials: false
+      - env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
+        run: bash scripts/check-cla.sh
+
+  vuln:
+    name: govulncheck
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: "{repo}"
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          working_directory: "{repo}"
+      - run: mise exec -- make vuln
+
+  fuzz:
+    name: Fuzz
+    if: github.event.schedule == '41 2 * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: "{repo}"
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          working_directory: "{repo}"
       - name: Fuzz every target
         env:
           SECONDS_PER_TARGET: ${{ inputs.seconds || '300' }}

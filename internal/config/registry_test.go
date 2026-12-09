@@ -16,6 +16,8 @@ func TestParseRegistry(t *testing.T) {
 	}{
 		{"valid", entry("a", okEntry+"deps = [\"b\"]") + entry("b", okEntry), ""},
 		{"public with license", entry("a", "status = \"planned\"\nstack = \"image\"\nvisibility = \"public\"\nlicense = \"Apache-2.0\""), ""},
+		{"public under shield", entry("a", "status = \"active\"\nstack = \"ts\"\nvisibility = \"public\"\nlicense = \"LicenseRef-PolyForm-Shield-1.0.0\""), ""},
+		{"unknown license", entry("a", "status = \"active\"\nstack = \"ts\"\nvisibility = \"public\"\nlicense = \"PolyForm-Shield-1.0.0\""), "license must be one of"},
 		{"empty", "", "lists no repositories"},
 		{"unknown field", entry("a", okEntry+"tier = \"open\""), "unknown fields"},
 		{"bad status", entry("a", "status = \"done\"\nstack = \"go\"\nvisibility = \"private\""), "status must be"},
@@ -54,5 +56,20 @@ func TestRegistryNamesSorted(t *testing.T) {
 	}
 	if r.Repos["a"].Name != "a" {
 		t.Fatalf("entry name not set")
+	}
+}
+
+func TestPackageLicense(t *testing.T) {
+	for _, tt := range []struct {
+		e    Entry
+		want string
+	}{
+		{Entry{Visibility: "private"}, "UNLICENSED"},
+		{Entry{Visibility: "public", License: Apache}, "Apache-2.0"},
+		{Entry{Visibility: "public", License: Shield}, "SEE LICENSE IN LICENSE"},
+	} {
+		if got := tt.e.PackageLicense(); got != tt.want {
+			t.Errorf("PackageLicense(%+v) = %q, want %q", tt.e, got, tt.want)
+		}
 	}
 }

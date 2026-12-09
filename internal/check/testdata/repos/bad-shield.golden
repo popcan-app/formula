@@ -1,0 +1,11 @@
+repo badshield: 10 errors, 0 warnings
+error LIC-CLA .github/workflows: no workflow runs scripts/check-cla.sh
+error LIC-CLA CLA.md: differs from the copy embedded in formula
+error LIC-CLA CONTRIBUTING.md: missing
+error LIC-FILES LICENSE: differs from the copy embedded in formula
+error LIC-FILES LICENSES/Apache-2.0.txt: missing
+error LIC-FILES NOTICE: has another "Required Notice" line
+error LIC-FILES NOTICE: lacks the line "Licensor Line of Business: Popcan virtual and cloud device platform (https://popcan.app)"
+error LIC-FILES NOTICE: lacks the line "Required Notice: Copyright 2026 Jonas Danila (https://popcan.app)"
+error LIC-FILES package.json: license is "Apache-2.0", want "SEE LICENSE IN LICENSE"
+error SHARED-SCRIPTS scripts/check-cla.sh: differs from formula's shared/check-cla.sh

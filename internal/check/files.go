@@ -118,6 +118,9 @@ func requiredScripts(c *ctx) []string {
 	if c.r.Kind("siblings.toml") != repo.None {
 		req = append(req, "siblings-refs.sh")
 	}
+	if c.entry != nil && c.entry.Public() {
+		req = append(req, claScript)
+	}
 	return req
 }
 

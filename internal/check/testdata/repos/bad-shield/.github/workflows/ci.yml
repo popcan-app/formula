@@ -1,0 +1,6 @@
+on: pull_request
+jobs:
+  cla:
+    steps:
+      # - run: bash scripts/check-cla.sh
+      - run: "true"

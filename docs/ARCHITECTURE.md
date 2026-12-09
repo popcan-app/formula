@@ -6,9 +6,11 @@
 | --- | --- |
 | `docs/RULES.md` | The rules. Embedded into the binary; `formula sync` writes it byte-identical into every repository and `RULES-COPY` compares against the embedded copy. |
 | `registry.toml` | Every repository: status, stack, visibility, licence, allowed sibling deps, the name a planned move gives it. Embedded; parsed and validated at start (no cycles, no unknown or retired deps). |
-| `shared/*.sh` | Scripts installed byte-identical into `scripts/` (`check-fast.sh`, `fuzz.sh`, `siblings-refs.sh`). Embedded. |
+| `shared/*.sh` | Scripts installed byte-identical into `scripts/` (`check-fast.sh`, `fuzz.sh`, `siblings-refs.sh`, `check-cla.sh`). Embedded. |
+| `LICENSE`, `shared/licenses/` | The official licence texts written as `LICENSE` (and `LICENSES/Apache-2.0.txt`) into public repositories. Embedded. |
+| `CLA.md`, `CONTRIBUTING.md` | The contributor agreement and how to accept it, written into public repositories. Embedded. |
 | `templates/` | Starting points copied once and then owned by each repository. Not embedded; nothing checks them byte for byte. |
-| `formula.go` | The root package: `//go:embed` of the three embedded pieces and `Assets()`, which parses the registry once per run. |
+| `formula.go` | The root package: `//go:embed` of the embedded pieces and `Assets()`, which parses the registry once per run. |
 | `cmd/formula` | The CLI (cobra), the only composition root. |
 | `internal/check` | The checks, the catalog of check ids, the workspace report. |
 | `internal/install` | The sync plan and its application. |
@@ -20,7 +22,7 @@ Direction: `cmd/formula` → root package → `internal/check` → `internal/con
 
 ## Data flow of `formula check PATH`
 
-1. `Assets()` gives the rules bytes, the parsed registry and the shared scripts.
+1. `Assets()` gives the rules bytes, the parsed registry, the shared scripts, the licence texts and the contributor documents.
 2. `repo.Open` walks PATH once through `os.Root`: sorted, breadth-first, symlinks recorded as problems and never followed, `.git` and `node_modules` skipped, `dist` and `storybook-static` skipped as build output (root or beside a `package.json`), `testdata` skipped where Go ignores it but walked in TypeScript trees, at most 200 000 entries and 64 levels.
 3. `formula.toml` gives the repository name (else the directory name), `[checks]` and `[[allow]]`; the registry entry for that name gives visibility, stack and deps.
 4. Each check reads only what it needs, with size limits, and appends findings. Manifests (`go.mod` via `golang.org/x/mod/modfile`, `package.json` via `encoding/json`) are parsed once and shared by the module, package, licence and dependency checks.
@@ -40,7 +42,9 @@ The repository being checked is untrusted input (SEC-2): a branch from anyone ca
 - siblings are resolved lexically from paths and module names; formula never opens `../<name>` while checking a repository;
 - only Go's RE2 regular expressions are used (SEC-11).
 
-`formula sync` writes only `docs/RULES.md` and `scripts/*.sh` and only after the whole plan validated; it never edits `AGENTS.md` or `CLAUDE.md`, it prints the lines they need.
+`formula sync` writes only `docs/RULES.md`, `scripts/*.sh` and, in a public repository, `LICENSE`, `LICENSES/Apache-2.0.txt`, `CLA.md` and `CONTRIBUTING.md`, and only after the whole plan validated; it never edits `AGENTS.md`, `CLAUDE.md` or `NOTICE`, it prints the lines they need.
+
+`scripts/check-cla.sh` runs on pull requests from strangers with a read-only token and no secret. The login and the association come through the environment and are validated, the acceptance file is compared by its git object and never executed, and a pull request may only touch its author's own file. A pull request can still change the script or the job itself, because `pull_request` runs the pull request's version: the job is a reminder with a record in git history, and the review (REVIEW.md) is the control. `pull_request_target` would close that gap at the price of a privileged trigger, which is worse.
 
 ## How other repositories run formula
 

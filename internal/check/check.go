@@ -35,9 +35,11 @@ type Report struct {
 }
 
 type Assets struct {
-	Rules    []byte
-	Registry config.Registry
-	Shared   map[string][]byte
+	Rules        []byte
+	Registry     config.Registry
+	Shared       map[string][]byte
+	Licenses     map[string][]byte
+	Contributing map[string][]byte
 }
 
 type ctx struct {
@@ -73,6 +75,7 @@ func Run(dir string, a Assets) (Report, error) {
 	c.checkModules(pkgs)
 	c.checkPackages(pkgs)
 	c.checkLicense(pkgs)
+	c.checkCLA()
 	c.checkDeps(pkgs)
 	c.checkGoWork(pkgs)
 	c.checkImages()

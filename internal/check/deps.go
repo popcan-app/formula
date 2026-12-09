@@ -16,13 +16,7 @@ const (
 )
 
 var (
-	publishStep = regexp.MustCompile(`\b(?:npm|bun|pnpm|yarn)\s+publish\b|\bnpm\s+pack\b`)
-	licenseFile = regexp.MustCompile(`(?i)^(?:licen[cs]e|copying)(?:[.-].*)?$`)
-	mainLicense = regexp.MustCompile(`(?i)^licen[cs]e(?:\.md|\.txt)?$`)
-	licenseText = map[string][]string{
-		"Apache-2.0": {"Apache License", "Version 2.0"},
-		"MIT":        {"Permission is hereby granted"},
-	}
+	publishStep  = regexp.MustCompile(`\b(?:npm|bun|pnpm|yarn)\s+publish\b|\bnpm\s+pack\b`)
 	gitShorthand = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:#.*)?$`)
 )
 
@@ -64,58 +58,6 @@ func (c *ctx) workflows() []string {
 		out = append(out, e.Path)
 	}
 	return out
-}
-
-func (c *ctx) checkLicense(m manifests) {
-	if c.entry == nil {
-		return
-	}
-	var present []string
-	for _, e := range c.r.Children(".") {
-		if licenseFile.MatchString(e.Path) {
-			present = append(present, e.Path)
-		}
-	}
-	want := "UNLICENSED"
-	if c.entry.Visibility == "private" {
-		for _, f := range present {
-			c.add("LIC-FILES", f, "a private repository carries no license file")
-		}
-	} else {
-		want = c.entry.License
-		c.checkPublicLicense(present)
-	}
-	for _, p := range m.packages {
-		switch {
-		case p.License == nil:
-			c.addf("LIC-FILES", p.Rel, "lacks \"license\": %q", want)
-		case *p.License != want:
-			c.addf("LIC-FILES", p.Rel, "license is %q, want %q", *p.License, want)
-		}
-	}
-}
-
-func (c *ctx) checkPublicLicense(present []string) {
-	main := ""
-	for _, f := range present {
-		if mainLicense.MatchString(f) {
-			main = f
-			break
-		}
-	}
-	if main == "" {
-		c.addf("LIC-FILES", "LICENSE", "missing: a public repository carries the %s text", c.entry.License)
-	} else if data, ok := c.read(main); ok {
-		for _, marker := range licenseText[c.entry.License] {
-			if !strings.Contains(string(data), marker) {
-				c.addf("LIC-FILES", main, "does not read as the %s text (no %q)", c.entry.License, marker)
-				break
-			}
-		}
-	}
-	if c.entry.Stack == "image" && c.r.Kind("NOTICE") != repo.File {
-		c.add("LIC-FILES", "NOTICE", "missing: an image repository lists its third-party components and licences in NOTICE")
-	}
 }
 
 func (c *ctx) sibling(where, name string) {

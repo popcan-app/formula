@@ -25,3 +25,7 @@ It is a warning because formula cannot see a base image's default user. Recommen
 ## 7. Shared lint config files
 
 `.golangci.yml`, `.oxlintrc.json` and `.oxfmtrc.json` are templates, so they can drift. Recommended: add `MOD-LINTS` (PLAN.md phase 2) that checks the baseline is kept rather than syncing the files byte-identical, since repositories legitimately add ignore paths.
+
+## 8. A lawyer's review of the licence setup
+
+`CLA.md` version 1, the two `NOTICE` lines and the way they work with PolyForm Shield were written without a lawyer. Open points: whether accepting by a committed file is enough where the contributors live, how far moral rights can be waived there, whether the agreement needs a governing law, and whether companies need an agreement of their own. Recommended: have a lawyer review them before the first outside contribution is merged, and before a licence under other terms is sold; changes become version 2.

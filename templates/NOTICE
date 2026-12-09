@@ -1,0 +1,11 @@
+{repo}
+Required Notice: Copyright 2026 Jonas Danila (https://popcan.app)
+Licensor Line of Business: Popcan virtual and cloud device platform (https://popcan.app)
+
+Popcan's own code in this repository is licensed under the PolyForm Shield
+License 1.0.0 (see LICENSE). The parts listed below are not: each keeps its own
+licence. The Apache License 2.0, where one of them uses it, is in
+LICENSES/Apache-2.0.txt.
+
+CLA.md is adapted from the Individual Contributor License Agreement of the
+Apache Software Foundation (Apache License 2.0).

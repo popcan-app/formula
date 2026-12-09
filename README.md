@@ -7,11 +7,12 @@ The rules every repository of the popcan-app workspace follows, and the tool tha
 - [docs/REVIEW.md](docs/REVIEW.md): the review checklist for the rules no check covers
 - [registry.toml](registry.toml): every repository, its status, stack, visibility and allowed dependencies
 - [templates/](templates/README.md): files a new repository starts from
-- [shared/](shared): scripts installed byte-identical by `formula sync`
+- [shared/](shared): scripts and licence texts installed byte-identical by `formula sync`
+- [CLA.md](CLA.md), [CONTRIBUTING.md](CONTRIBUTING.md): the contributor agreement and how to accept it, synced into every public repository
 
 Status: public, internal tooling. Nothing here is published as a package; the rules have no version promise beyond the `<!-- formula-rules vN -->` line.
 
-Licensed under the [Apache License 2.0](LICENSE).
+formula itself is licensed under the [Apache License 2.0](LICENSE). Other popcan-app repositories may not be: [registry.toml](registry.toml) names the licence of each.
 
 ## Using it from another repository
 
@@ -26,7 +27,7 @@ mise exec -C ../formula -- go run ./cmd/formula sync "$PWD"
 
 ```sh
 formula check [PATH] [--format text|json]   # exit 1 on any error finding
-formula sync [PATH] [--dry-run]             # write docs/RULES.md and the shared scripts
+formula sync [PATH] [--dry-run]             # write docs/RULES.md, the shared scripts, LICENSE, CLA.md, CONTRIBUTING.md
 formula report ~/Developer/popcan-app       # every repository of the workspace at once
 formula rules                               # print the rules
 ```

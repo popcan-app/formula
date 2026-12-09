@@ -13,7 +13,7 @@ Status: {what exists and what does not}. Run `make check` before considering a c
 - `packages/*`: TypeScript libraries, `@popcan/<name>`
 - `apps/*`: TypeScript applications and Storybook
 - `images/`: Dockerfiles
-- `scripts/`: scripts; `check-fast.sh`, `fuzz.sh` and `siblings-refs.sh` are written by `formula sync`
+- `scripts/`: scripts; `check-fast.sh`, `fuzz.sh`, `siblings-refs.sh` and `check-cla.sh` are written by `formula sync`
 - `docs/`: repository documents; every package also has its own `README.md`
 
 Go module `github.com/popcan-app/{repo}`; TypeScript scope `@popcan/`; images `ghcr.io/popcan-app/{repo}`.

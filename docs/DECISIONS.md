@@ -14,7 +14,7 @@ Backends and CLIs are Go (1.27.2, golangci-lint 2.14.0); the web is TypeScript (
 
 No npm or Bun publishing, no Go module consumers outside the organization, no semver promises, no CHANGELOG, no deprecation shims: a change to shared code updates its consumers in the same piece of work (RULES.md MOD-9, LIC-3). Every `package.json` is `"private": true`, `"license": "UNLICENSED"` in private repositories. dojo's licence tiers, CLA and noncommercial notice are dropped.
 
-## 4. Visibility and licences per repository (2026-12-04)
+## 4. Visibility and licences per repository (2026-12-04, licences superseded by 29)
 
 Private repositories carry no licence file. `redroid` is public Apache-2.0 like upstream redroid, with a `NOTICE` for third-party parts. The registry records visibility and licence; `LIC-FILES` checks them.
 
@@ -110,6 +110,28 @@ Supersedes 19. Skipping `dist` and `testdata` at any depth let `internal/dist/*.
 
 The maintainer renamed the planned `redroid` repository to `device`: it holds more than a redroid patch set (the Popcan system app, fake biometric HALs, the keyboard, the device control protocol). The registry entry is `device`, active, still an image repository meant to be public under Apache-2.0; its image is `ghcr.io/popcan-app/device:<android>`. Mentions of redroid images elsewhere in these docs mean this repository.
 
-## 28. Every repository is public except portal (2026-12-05)
+## 28. Every repository is public except portal (2026-12-05, Apache-2.0 for all superseded by 29)
 
 Supersedes the private parts of 4. The maintainer decided on 2026-12-05 to make every popcan-app repository public under Apache-2.0 except `portal` (named `cannery` until its rename the same day), the popcan.app portal side, which stays private. The registry now lists formula, label, popcan and translations as public with `license = "Apache-2.0"`, next to device and contracts; each carries the official `LICENSE` text and names `Apache-2.0` in every `package.json` (LIC-2), stays `"private": true` because nothing is published (LIC-3), and lists third-party material in `NOTICE` where it needs attribution (LIC-5). relay is planned and stays private until it exists. Changing the GitHub visibility is the maintainer's step.
+
+## 29. PolyForm Shield for popcan, device, label and translations (2026-12-09)
+
+Supersedes the Apache-2.0-for-all part of 28 and the licences of 4. The maintainer, sole author and rights holder of these repositories, decided to license popcan, device, label and translations under the PolyForm Shield License 1.0.0. formula and contracts stay Apache-2.0: rules and wire contracts are more useful when anyone may build on them. portal stays private.
+
+- **Why.** Everyone may use, change and share Popcan for free, at home and at work, which a noncommercial licence would not allow. Nobody may use it to provide a product that competes with Popcan, even a free one, which Apache-2.0 would allow.
+- **What it is called.** "Source available", never "open source": the noncompete does not meet the open source definition.
+- **Since when.** From the relicensing commit of each repository on. Versions published under Apache-2.0 before it stay available under Apache-2.0.
+- **Notice.** PolyForm asks recipients to pass on `Required Notice:` lines, so `NOTICE` names the rights holder, Jonas Danila. The `Licensor Line of Business:` line keeps the noncompete in force for Popcan if it is ever discontinued ("Discontinued Products" in the licence). It says "virtual and cloud device platform" and names no operating system, because Popcan may support other platforms later. Formula checks both lines word for word.
+- **Identifier.** PolyForm Shield is not on the SPDX licence list (checked 2026-12-09), so the registry, SPDX tags and image labels say `LicenseRef-PolyForm-Shield-1.0.0` and `package.json` says `SEE LICENSE IN LICENSE`.
+- **Third parties.** Third-party code keeps its licence. Every Shield repository carries the Apache text in `LICENSES/Apache-2.0.txt`, because at least its `CLA.md` is adapted from Apache-licensed text.
+- **Texts are compared byte for byte.** `LIC-FILES` looked for marker phrases before; an altered licence could pass.
+
+## 30. A contributor agreement kept in git (2026-12-09)
+
+Supersedes the dropped CLA of 3 and 15. Outside contributors to any public repository accept `CLA.md`, version 1: they keep authorship and copyright and grant the Popcan rights holder a broad copyright and patent licence, including the right to relicense under any terms. Without that grant, one merged contribution would fix the licence of the whole repository, and the licence could not change later or be sold to somebody who needs other terms. A licence is enough for that, so there is no copyright assignment, which is also not possible everywhere.
+
+The text is adapted from the Apache Individual Contributor License Agreement 2.2. Acceptance is the file `cla/<login>.md`, login in lower case, added by the contributor in their own first pull request in each repository, so the record is in git history and depends on no service. The job `cla` runs `scripts/check-cla.sh` on `pull_request` with `contents: read`; CLA bots were rejected because they need a write token, a secret or `pull_request_target`. `OWNER` and `MEMBER` are exempt. Dependabot is exempt by its exact login, which no person can register; its changes are version bumps. Any other bot fails, and the maintainer opens that change themselves. `COLLABORATOR` and `CONTRIBUTOR` are not exempt: neither means the agreement was accepted.
+
+## 31. The CI template is whole again (2026-12-09)
+
+The change to deploy keys had cut the `make check` step and the heads of the `vuln` and `fuzz` jobs out of `templates/ci.yml`. They are back, and a test looks for every job.

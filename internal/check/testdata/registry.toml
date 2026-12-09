@@ -58,3 +58,17 @@ status = "active"
 stack = "go"
 visibility = "private"
 deps = []
+
+[repos.goodshield]
+status = "active"
+stack = "ts"
+visibility = "public"
+license = "LicenseRef-PolyForm-Shield-1.0.0"
+deps = []
+
+[repos.badshield]
+status = "active"
+stack = "image"
+visibility = "public"
+license = "LicenseRef-PolyForm-Shield-1.0.0"
+deps = []

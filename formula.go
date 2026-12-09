@@ -18,6 +18,18 @@ var RegistryTOML []byte
 //go:embed shared/*.sh
 var shared embed.FS
 
+//go:embed LICENSE
+var apache []byte
+
+//go:embed shared/licenses/PolyForm-Shield-1.0.0.md
+var shield []byte
+
+//go:embed CLA.md
+var cla []byte
+
+//go:embed CONTRIBUTING.md
+var contributing []byte
+
 func Assets() (check.Assets, error) {
 	reg, err := config.ParseRegistry(RegistryTOML)
 	if err != nil {
@@ -35,5 +47,11 @@ func Assets() (check.Assets, error) {
 		}
 		scripts[e.Name()] = data
 	}
-	return check.Assets{Rules: Rules, Registry: reg, Shared: scripts}, nil
+	return check.Assets{
+		Rules:        Rules,
+		Registry:     reg,
+		Shared:       scripts,
+		Licenses:     map[string][]byte{config.Apache: apache, config.Shield: shield},
+		Contributing: map[string][]byte{"CLA.md": cla, "CONTRIBUTING.md": contributing},
+	}, nil
 }
