@@ -135,3 +135,7 @@ The text is adapted from the Apache Individual Contributor License Agreement 2.2
 ## 31. The CI template is whole again (2026-12-09)
 
 The change to deploy keys had cut the `make check` step and the heads of the `vuln` and `fuzz` jobs out of `templates/ci.yml`. They are back, and a test looks for every job.
+
+## 32. The pointer on every interactive element (2026-12-09)
+
+Supersedes the desktop-style cursors of UI-5 (the pointer only for links, the arrow for buttons and other controls). The maintainer asked for it on 2026-12-09 together with the portal admin redesign: people using the panels in a browser expect the pointer wherever a click does something, and the arrow on a button read as "not clickable". UI-5 now asks for the pointer on every interactive element (links, buttons, tabs, selects, checkboxes, radios, `summary`, clickable rows and cards, labels of checkboxes and radios), the text cursor on text inputs and `not-allowed` on disabled controls. The rules version goes to v3 so every copy shows it is the new wording.
