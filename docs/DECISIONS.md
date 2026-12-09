@@ -8,7 +8,7 @@ The product is named Popcan; the GitHub organization is popcan-app and the domai
 
 ## 2. Go and TypeScript (2026-12-04)
 
-Backends and CLIs are Go (1.27.2, golangci-lint 2.14.0); the web is TypeScript (Bun 1.4.3, React 19, TypeScript 7 `tsc`, Vite 8, Tailwind 4, shadcn `radix-nova`, Storybook 11, type-aware oxlint and oxfmt with print width 120, no semicolons, double quotes). Toolchains are pinned in `mise.toml` and run through `mise exec --`. formula's CLI is Go, unlike dojo's Rust.
+Backends and CLIs are Go (1.27.4, golangci-lint 2.14.0); the web is TypeScript (Bun 1.4.3, React 19, TypeScript 7 `tsc`, Vite 8, Tailwind 4, shadcn `radix-nova`, Storybook 11, type-aware oxlint and oxfmt with print width 120, no semicolons, double quotes). Toolchains are pinned in `mise.toml` and run through `mise exec --`. formula's CLI is Go, unlike dojo's Rust.
 
 ## 3. Nothing is published (2026-12-04)
 
