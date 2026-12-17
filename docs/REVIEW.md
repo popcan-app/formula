@@ -72,6 +72,7 @@
 
 - [ ] Code or data from elsewhere has a licence the distribution can carry and attribution in `NOTICE`, and keeps its own licence (LIC-5).
 - [ ] A PolyForm Shield repository is called "source available", not "open source" (LIC-2).
+- [ ] A program from a GPL-3.0-only repository is shipped only as a pinned separate program with the GPL text and its source commit in `NOTICE`, reached only between processes, and no `[[allow]]` excuses a dependency on it (LIC-4); a GPL-3.0-only repository names its GPL libraries in `NOTICE` and adds no further terms (LIC-2).
 - [ ] In a pull request from outside, everyone who authored a commit has an acceptance file, not only the person who opened it, and the pull request does not touch `scripts/check-cla.sh` or the `cla` job, which run from the pull request itself (LIC-6).
 - [ ] Commit messages and PR titles are one Conventional Commits line with scope, no body, no footers; PR descriptions are empty (STYLE-3).
 - [ ] Comments explain only the non-obvious (STYLE-2).

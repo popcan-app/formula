@@ -1,0 +1,5 @@
+[repo]
+name = "badgpl"
+
+[checks]
+fuzz = false

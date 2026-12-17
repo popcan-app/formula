@@ -28,6 +28,7 @@ formula is the rules repository of popcan-app: the rules text, the registry, tem
 3. **Public repositories (2026-12-05) — done.** Every repository except portal is public under Apache-2.0 (DECISIONS.md 28): the registry says so, and formula, label, popcan and translations carry `LICENSE`, `Apache-2.0` in their `package.json` files and `NOTICE` where third-party material needs it.
 4. **PolyForm Shield and the contributor agreement (2026-12-09) — done in formula.** Rules v2 (DECISIONS.md 29, 30): popcan, device, label and translations move to the PolyForm Shield License 1.0.0, formula and contracts stay Apache-2.0, and every public repository carries the CLA, `CONTRIBUTING.md` and the `cla` job. Each repository follows with `formula sync` and its `siblings.toml` pin.
 5. **CI for formula itself — when the repository is pushed.** `.github/workflows/ci.yml` runs `make check`, `make vuln` and the nightly fuzz job; it needs nothing beyond the default token.
+6. **GPL-3.0-only for store (2026-12-17) — done in formula.** Rules v4 (DECISIONS.md 33). Every other repository follows with `formula sync` and its `siblings.toml` pin.
 
 ## Next repositories
 

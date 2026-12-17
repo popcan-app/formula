@@ -27,13 +27,14 @@ type Registry struct {
 const (
 	Apache = "Apache-2.0"
 	Shield = "LicenseRef-PolyForm-Shield-1.0.0"
+	GPL    = "GPL-3.0-only"
 )
 
 var (
 	statuses     = []string{"active", "planned", "retired"}
-	stacks       = []string{"go", "ts", "go+ts", "image"}
+	stacks       = []string{"go", "ts", "go+ts", "image", "android"}
 	visibilities = []string{"private", "public"}
-	licenses     = []string{Apache, Shield}
+	licenses     = []string{Apache, Shield, GPL}
 )
 
 func (e Entry) HasGo() bool { return e.Stack == "go" || e.Stack == "go+ts" }
@@ -116,6 +117,10 @@ func (r Registry) validate() error {
 				return fmt.Errorf("registry: %s depends on unknown %s", name, d)
 			case dep.Status == "retired" && e.Status != "retired":
 				return fmt.Errorf("registry: %s depends on retired %s", name, d)
+			case dep.License == GPL:
+				return fmt.Errorf("registry: %s depends on %s, which is %s and never a dependency", name, d, GPL)
+			case e.License == GPL && dep.License != Apache:
+				return fmt.Errorf("registry: %s is %s and depends on %s, which is not %s", name, GPL, d, Apache)
 			case seen[d]:
 				return fmt.Errorf("registry: %s lists %s twice", name, d)
 			}

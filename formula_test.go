@@ -18,7 +18,7 @@ func TestAssets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.HasPrefix(a.Rules, []byte("<!-- formula-rules v3 -->\n")) {
+	if !bytes.HasPrefix(a.Rules, []byte("<!-- formula-rules v4 -->\n")) {
 		t.Errorf("RULES.md does not start with the version line")
 	}
 	for _, name := range []string{"check-cla.sh", "check-fast.sh", "fuzz.sh", "siblings-refs.sh"} {
@@ -41,6 +41,7 @@ func TestLicenses(t *testing.T) {
 	for id, want := range map[string]string{
 		config.Apache: "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
 		config.Shield: "56328093d57c87dcf2811ddcc824caf2723a07ffc332e6fbe4f9f108a2893a91",
+		config.GPL:    "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
 	} {
 		if got := fmt.Sprintf("%x", sha256.Sum256(a.Licenses[id])); got != want {
 			t.Errorf("%s is not the official text: sha256 %s, want %s", id, got, want)
@@ -49,6 +50,7 @@ func TestLicenses(t *testing.T) {
 	for name, want := range map[string]string{
 		"formula": config.Apache, "contracts": config.Apache, "portal": "",
 		"popcan": config.Shield, "device": config.Shield, "label": config.Shield, "translations": config.Shield,
+		"store": config.GPL,
 	} {
 		if got := a.Registry.Repos[name].License; got != want {
 			t.Errorf("%s is licensed %q, want %q", name, got, want)

@@ -4,14 +4,14 @@ Read [docs/RULES.md](docs/RULES.md) first: the rules of every popcan-app reposit
 
 formula holds the rules every popcan-app repository follows, the registry of those repositories, the templates and shared scripts they start from, and the `formula` CLI that checks a repository against the rules and syncs the shared files into it. It never reads a sibling repository's files when checking another, never writes outside the repository it syncs, and never publishes anything. Its first users are `label` and the planned `redroid`, then `popcan`.
 
-Status: rules v3, registry, templates, shared scripts and the CLI (`check`, `sync`, `report`, `rules`) with the checks listed in [docs/CHECKS.md](docs/CHECKS.md) exist. `formula siblings bump`, `DEP-PINS` and the other checks in [docs/PLAN.md](docs/PLAN.md) do not. Run `make check` before considering a change done.
+Status: rules v4, registry, templates, shared scripts and the CLI (`check`, `sync`, `report`, `rules`) with the checks listed in [docs/CHECKS.md](docs/CHECKS.md) exist. `formula siblings bump`, `DEP-PINS` and the other checks in [docs/PLAN.md](docs/PLAN.md) do not. Run `make check` before considering a change done.
 
 ## Layout
 
 - `docs/RULES.md`: the rules (embedded into the binary; the source of every copy)
 - `docs/CHECKS.md`, `docs/REVIEW.md`: what `formula check` enforces, and the review checklist for the rest
 - `registry.toml`: every repository with status, stack, visibility, licence and allowed deps (embedded)
-- `shared/`: scripts `formula sync` installs byte-identical into `scripts/`, and the PolyForm Shield text in `shared/licenses/` (embedded)
+- `shared/`: scripts `formula sync` installs byte-identical into `scripts/`, and the PolyForm Shield and GPL-3.0 texts in `shared/licenses/` (embedded)
 - `LICENSE`, `CLA.md`, `CONTRIBUTING.md`: formula's own, and the source of the copies in other public repositories (embedded)
 - `templates/`: files a new repository copies and then owns
 - `formula.go`: the root package, embedding the assets above

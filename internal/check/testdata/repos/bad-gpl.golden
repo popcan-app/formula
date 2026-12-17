@@ -1,0 +1,7 @@
+repo badgpl: 6 errors, 0 warnings
+error DEP-DIRECTION go.mod: depends on goodgpl, which is GPL-3.0-only and never a dependency
+error DEP-DIRECTION package.json: depends on goodgpl, which is GPL-3.0-only and never a dependency
+error LIC-FILES LICENSE: differs from the copy embedded in formula
+error LIC-FILES LICENSES/Apache-2.0.txt: missing
+error LIC-FILES NOTICE: missing: a GPL-3.0-only repository names the GPL libraries it links in NOTICE
+error LIC-FILES package.json: license is "GPL-3.0-or-later", want "GPL-3.0-only"

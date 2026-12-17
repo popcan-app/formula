@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/popcan-app/formula/internal/config"
 	"github.com/popcan-app/formula/internal/repo"
 )
 
@@ -70,6 +71,8 @@ func (c *ctx) sibling(where, name string) {
 		c.addf("DEP-DIRECTION", where, "depends on %s, which is not in the registry", name)
 	case dep.Status == "retired":
 		c.addf("DEP-DIRECTION", where, "depends on retired %s", name)
+	case dep.License == config.GPL:
+		c.addf("DEP-DIRECTION", where, "depends on %s, which is %s and never a dependency", name, config.GPL)
 	case !slices.Contains(c.entry.Deps, name):
 		c.addf("DEP-DIRECTION", where, "depends on %s, which the registry does not list in deps of %s", name, c.name)
 	}

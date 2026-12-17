@@ -1,0 +1,2 @@
+check:
+	formula check .

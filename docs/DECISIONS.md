@@ -139,3 +139,15 @@ The change to deploy keys had cut the `make check` step and the heads of the `vu
 ## 32. The pointer on every interactive element (2026-12-09)
 
 Supersedes the desktop-style cursors of UI-5 (the pointer only for links, the arrow for buttons and other controls). The maintainer asked for it on 2026-12-09 together with the portal admin redesign: people using the panels in a browser expect the pointer wherever a click does something, and the arrow on a button read as "not clickable". UI-5 now asks for the pointer on every interactive element (links, buttons, tabs, selects, checkboxes, radios, `summary`, clickable rows and cards, labels of checkboxes and radios), the text cursor on text inputs and `not-allowed` on disabled controls. The rules version goes to v3 so every copy shows it is the new wording.
+
+## 33. GPL-3.0-only for store (2026-12-17)
+
+Extends 29, which left two licences. The maintainer approved `popcan-app/store` under GPL-3.0-only: its program links `gplayapi`, a GPL library, so the whole program can be distributed only under the GPL.
+
+- **Only where a GPL library is linked.** GPL-3.0-only is not a third choice for new repositories. Each one needs the maintainer's approval and an entry here. "Or later" is not accepted by the registry: the rights holder does not agree to terms nobody has written yet.
+- **It stays a leaf.** No repository lists store in `deps`, and the registry refuses it, so GPL code never reaches a Shield, Apache-2.0 or private build through a dependency. A GPL repository may list only Apache-2.0 siblings, because PolyForm Shield's noncompete and private code are further restrictions the GPL does not allow in one program.
+- **Shipped as a separate program.** The device image carries store's released APK, and the system app of device, which is under PolyForm Shield (29), talks to it only between processes, so the two are an aggregate (GPL section 5). Whoever ships the binary carries the GPL text and names the exact source commit (section 6).
+- **Files.** `LICENSE` is the text from gnu.org, compared byte for byte. `LICENSES/Apache-2.0.txt` is there for the same reason as in 29: `CLA.md` is adapted from Apache-licensed text. `NOTICE` is required, because the GPL library is the reason for the licence.
+- **Contributor agreement.** Version 1 stays and applies as it is. It lets the rights holder relicense what a contributor wrote, not `gplayapi` or anything derived from it.
+- **Stack.** `android` is new: store is a Gradle application, which none of the other values describes.
+- **Rules version.** The wording of LIC-1, LIC-2, LIC-4 and LIC-6 changes, so the version goes to v4. Any change of the text already makes `RULES-COPY` fail in a repository with the old copy; the number only makes the reason visible. Repositories pin formula in `siblings.toml`, so their push CI stays green until they move the pin, and they run `formula sync` in the same commit.

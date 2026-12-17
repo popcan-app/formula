@@ -34,7 +34,7 @@ func testAssets(t *testing.T) Assets {
 		Rules:        read("rules.md"),
 		Registry:     reg,
 		Shared:       shared,
-		Licenses:     map[string][]byte{config.Apache: read("licenses/apache.txt"), config.Shield: read("licenses/shield.md")},
+		Licenses:     map[string][]byte{config.Apache: read("licenses/apache.txt"), config.Shield: read("licenses/shield.md"), config.GPL: read("licenses/gpl.txt")},
 		Contributing: map[string][]byte{"CLA.md": read("contributing/CLA.md"), "CONTRIBUTING.md": read("contributing/CONTRIBUTING.md")},
 	}
 }
@@ -66,6 +66,8 @@ func TestRepos(t *testing.T) {
 		{"image", "img", true},
 		{"good-shield", "goodshield", false},
 		{"bad-shield", "badshield", true},
+		{"good-gpl", "goodgpl", false},
+		{"bad-gpl", "badgpl", true},
 		{"invalid", "invalid", true},
 		{"unnamed", "unnamed", false},
 		{"walk", "walk", true},

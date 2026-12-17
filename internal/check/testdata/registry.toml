@@ -72,3 +72,17 @@ stack = "image"
 visibility = "public"
 license = "LicenseRef-PolyForm-Shield-1.0.0"
 deps = []
+
+[repos.goodgpl]
+status = "active"
+stack = "android"
+visibility = "public"
+license = "GPL-3.0-only"
+deps = []
+
+[repos.badgpl]
+status = "active"
+stack = "android"
+visibility = "public"
+license = "GPL-3.0-only"
+deps = []

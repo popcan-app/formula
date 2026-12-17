@@ -69,6 +69,9 @@ func (c *ctx) checkNotice() {
 		if shield {
 			c.addf("LIC-FILES", "NOTICE", "missing: it carries the lines %q and %q", requiredNotice, lineOfBusiness)
 		}
+		if c.entry.License == config.GPL {
+			c.addf("LIC-FILES", "NOTICE", "missing: a %s repository names the GPL libraries it links in NOTICE", config.GPL)
+		}
 		if c.entry.Stack == "image" {
 			c.add("LIC-FILES", "NOTICE", "missing: an image repository lists its third-party components and licences in NOTICE")
 		}

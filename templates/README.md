@@ -7,7 +7,7 @@ Starting points a new repository copies and then owns (docs/RULES.md AGT-6). Rep
 | `AGENTS.md` | `AGENTS.md` | every repository (AGT-2) |
 | `CLAUDE.md` | `CLAUDE.md` | every repository (AGT-3) |
 | `formula.toml` | `formula.toml` | every repository (AGT-5) |
-| `NOTICE` | `NOTICE` | PolyForm Shield repositories (LIC-2); add the third-party parts (LIC-5) |
+| `NOTICE` | `NOTICE` | PolyForm Shield repositories (LIC-2); add the third-party parts (LIC-5). A GPL-3.0-only repository writes its own, without the two PolyForm lines |
 | `gitignore` | `.gitignore` | every repository (AGT-4, STYLE-6) |
 | `docs/` | `docs/PLAN.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `QUESTIONS.md` | every repository (DOC-3) |
 | `Makefile-go` | `Makefile` | Go repositories |

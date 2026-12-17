@@ -92,9 +92,10 @@ A `package.json` anywhere in the tree lacks `"private": true` or has `publishCon
 
 Skipped when the repository is not in the registry. Private: a root file named `LICENSE`, `LICENCE` or `COPYING`, alone or followed by `.` or `-` and anything (case-insensitive: `License.md`, `licence-mit`, `COPYING.txt`), exists; a `package.json` has no `license` or one other than `UNLICENSED`. Public:
 
-- `LICENSE` is missing, not a regular file, or not byte-identical to the official text of the registry's licence embedded in formula (`Apache-2.0`: formula's own `LICENSE`; `LicenseRef-PolyForm-Shield-1.0.0`: `shared/licenses/PolyForm-Shield-1.0.0.md`);
-- a `package.json` whose `license` is not `Apache-2.0`, or `SEE LICENSE IN LICENSE` under PolyForm Shield;
+- `LICENSE` is missing, not a regular file, or not byte-identical to the official text of the registry's licence embedded in formula (`Apache-2.0`: formula's own `LICENSE`; `LicenseRef-PolyForm-Shield-1.0.0`: `shared/licenses/PolyForm-Shield-1.0.0.md`; `GPL-3.0-only`: `shared/licenses/GPL-3.0.txt`);
+- a `package.json` whose `license` is not `Apache-2.0`, `GPL-3.0-only` under the GPL, or `SEE LICENSE IN LICENSE` under PolyForm Shield;
 - a repository whose stack is `image` has no `NOTICE`;
+- under GPL-3.0-only, `LICENSES/Apache-2.0.txt` is missing or not the official text, or there is no `NOTICE`;
 - under PolyForm Shield, `LICENSES/Apache-2.0.txt` is missing or not the official text; `NOTICE` is missing, lacks the exact `Required Notice:` or `Licensor Line of Business:` line of LIC-2, has them apart or in the other order, or has another line starting with `Required Notice:` or `Licensor Line of Business:`.
 
 **Fix:** `formula sync` writes the licence texts and prints the `NOTICE` lines; set `license` in every `package.json`; in a private repository remove the licence file.
@@ -111,7 +112,7 @@ Skipped when the repository is not in the registry. Read lexically from every `g
 - `package.json` `dependencies`, `devDependencies`, `peerDependencies` and `optionalDependencies` given as `file:`, `link:`, `portal:` or a bare `./`, `../` or `/` path, resolved against that manifest's directory; `workspace:`, `catalog:` and `npm:` specs are internal or third-party;
 - git sources (`github:`, `git+https://`, `git+ssh://`, `git://`, `git@github.com:`, `owner/repo`) whose host is GitHub and whose owner is `popcan-app` (compared without case).
 
-A path that stays inside the repository is internal, unless one of its components is a symlink in the repository. A path `../<name>/...` names the sibling `<name>`; its own name is internal. Reported: a sibling not in the registry, a retired sibling, a sibling the registry does not list in this repository's `deps`, a path that leaves the workspace (`../../x`, absolute, backslashes), a bare `link:<package>` (the providing repository cannot be told), and a path through a symlink. **Fix:** add the sibling to `deps` in formula's `registry.toml` (no cycles), or remove the dependency.
+A path that stays inside the repository is internal, unless one of its components is a symlink in the repository. A path `../<name>/...` names the sibling `<name>`; its own name is internal. Reported: a sibling not in the registry, a retired sibling, a GPL-3.0-only sibling (from any repository), a sibling the registry does not list in this repository's `deps`, a path that leaves the workspace (`../../x`, absolute, backslashes), a bare `link:<package>` (the providing repository cannot be told), and a path through a symlink. **Fix:** add the sibling to `deps` in formula's `registry.toml` (no cycles, never a GPL-3.0-only repository), or remove the dependency.
 
 ## GO-WORK (error)
 

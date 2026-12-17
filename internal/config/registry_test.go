@@ -8,7 +8,12 @@ import (
 
 func entry(name, body string) string { return "[repos." + name + "]\n" + body + "\n" }
 
-const okEntry = "status = \"active\"\nstack = \"go\"\nvisibility = \"private\"\n"
+const (
+	okEntry     = "status = \"active\"\nstack = \"go\"\nvisibility = \"private\"\n"
+	apacheEntry = "status = \"active\"\nstack = \"go\"\nvisibility = \"public\"\nlicense = \"Apache-2.0\"\n"
+	shieldEntry = "status = \"active\"\nstack = \"go\"\nvisibility = \"public\"\nlicense = \"LicenseRef-PolyForm-Shield-1.0.0\"\n"
+	gplEntry    = "status = \"active\"\nstack = \"android\"\nvisibility = \"public\"\nlicense = \"GPL-3.0-only\"\n"
+)
 
 func TestParseRegistry(t *testing.T) {
 	tests := []struct {
@@ -17,6 +22,15 @@ func TestParseRegistry(t *testing.T) {
 		{"valid", entry("a", okEntry+"deps = [\"b\"]") + entry("b", okEntry), ""},
 		{"public with license", entry("a", "status = \"planned\"\nstack = \"image\"\nvisibility = \"public\"\nlicense = \"Apache-2.0\""), ""},
 		{"public under shield", entry("a", "status = \"active\"\nstack = \"ts\"\nvisibility = \"public\"\nlicense = \"LicenseRef-PolyForm-Shield-1.0.0\""), ""},
+		{"public under gpl", entry("a", gplEntry+"deps = [\"b\"]") + entry("b", apacheEntry), ""},
+		{"gpl or later", entry("a", "status = \"active\"\nstack = \"android\"\nvisibility = \"public\"\nlicense = \"GPL-3.0-or-later\""), "license must be one of"},
+		{"private with gpl", entry("a", okEntry+"license = \"GPL-3.0-only\""), "has no license"},
+		{"private depends on gpl", entry("a", okEntry+"deps = [\"b\"]") + entry("b", gplEntry), "a depends on b, which is GPL-3.0-only and never a dependency"},
+		{"apache depends on gpl", entry("a", apacheEntry+"deps = [\"b\"]") + entry("b", gplEntry), "never a dependency"},
+		{"shield depends on gpl", entry("a", shieldEntry+"deps = [\"b\"]") + entry("b", gplEntry), "never a dependency"},
+		{"gpl depends on gpl", entry("a", gplEntry+"deps = [\"b\"]") + entry("b", gplEntry), "never a dependency"},
+		{"gpl depends on shield", entry("a", gplEntry+"deps = [\"b\"]") + entry("b", shieldEntry), "a is GPL-3.0-only and depends on b, which is not Apache-2.0"},
+		{"gpl depends on private", entry("a", gplEntry+"deps = [\"b\"]") + entry("b", okEntry), "which is not Apache-2.0"},
 		{"unknown license", entry("a", "status = \"active\"\nstack = \"ts\"\nvisibility = \"public\"\nlicense = \"PolyForm-Shield-1.0.0\""), "license must be one of"},
 		{"empty", "", "lists no repositories"},
 		{"unknown field", entry("a", okEntry+"tier = \"open\""), "unknown fields"},
@@ -67,6 +81,7 @@ func TestPackageLicense(t *testing.T) {
 		{Entry{Visibility: "private"}, "UNLICENSED"},
 		{Entry{Visibility: "public", License: Apache}, "Apache-2.0"},
 		{Entry{Visibility: "public", License: Shield}, "SEE LICENSE IN LICENSE"},
+		{Entry{Visibility: "public", License: GPL}, "GPL-3.0-only"},
 	} {
 		if got := tt.e.PackageLicense(); got != tt.want {
 			t.Errorf("PackageLicense(%+v) = %q, want %q", tt.e, got, tt.want)

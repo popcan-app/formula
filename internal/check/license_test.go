@@ -51,7 +51,7 @@ func TestPublicRepositoryFiles(t *testing.T) {
 	a := testAssets(t)
 	a.Registry.Repos["openrepo"] = config.Entry{Name: "openrepo", Status: "active", Stack: "ts", Visibility: "public", License: config.Apache}
 	const workflow = ".github/workflows/ci.yml"
-	apache, shield := string(a.Licenses[config.Apache]), string(a.Licenses[config.Shield])
+	apache, shield, gpl := string(a.Licenses[config.Apache]), string(a.Licenses[config.Shield]), string(a.Licenses[config.GPL])
 	base := func(repo, license, pkg string) map[string]string {
 		return map[string]string{
 			"formula.toml":    "[repo]\nname = \"" + repo + "\"\n",
@@ -66,6 +66,9 @@ func TestPublicRepositoryFiles(t *testing.T) {
 	closed := base("goodshield", shield, "SEE LICENSE IN LICENSE")
 	closed["LICENSES/Apache-2.0.txt"] = apache
 	closed["NOTICE"] = ShieldNotice + "\n"
+	copyleft := base("goodgpl", gpl, "GPL-3.0-only")
+	copyleft["LICENSES/Apache-2.0.txt"] = apache
+	copyleft["NOTICE"] = "goodgpl\n"
 	tests := []struct {
 		name   string
 		files  map[string]string
@@ -74,6 +77,14 @@ func TestPublicRepositoryFiles(t *testing.T) {
 	}{
 		{"apache", open, nil, nil},
 		{"shield", closed, nil, nil},
+		{"gpl", copyleft, nil, nil},
+		{"gpl with the apache text", copyleft, map[string]string{"LICENSE": apache}, []string{"LIC-FILES LICENSE: differs from the copy embedded in formula"}},
+		{"gpl with an added term", copyleft, map[string]string{"LICENSE": gpl + "No commercial use.\n"}, []string{"LIC-FILES LICENSE: differs from the copy embedded in formula"}},
+		{"gpl without notice", copyleft, map[string]string{"NOTICE": ""}, []string{"LIC-FILES NOTICE: missing: a GPL-3.0-only repository"}},
+		{"gpl without the apache text", copyleft, map[string]string{"LICENSES/Apache-2.0.txt": ""}, []string{"LIC-FILES LICENSES/Apache-2.0.txt: missing"}},
+		{"gpl package says or later", copyleft, map[string]string{"package.json": `{"private": true, "license": "GPL-3.0-or-later"}`}, []string{`license is "GPL-3.0-or-later", want "GPL-3.0-only"`}},
+		{"gpl without the agreement", copyleft, map[string]string{"CLA.md": ""}, []string{"LIC-CLA CLA.md: missing"}},
+		{"gpl text in an apache repository", open, map[string]string{"LICENSE": gpl}, []string{"LIC-FILES LICENSE: differs from the copy embedded in formula"}},
 		{"apache with the shield text", open, map[string]string{"LICENSE": shield}, []string{"LIC-FILES LICENSE: differs from the copy embedded in formula"}},
 		{"shield with the apache text", closed, map[string]string{"LICENSE": apache}, []string{"LIC-FILES LICENSE: differs from the copy embedded in formula"}},
 		{"shield with altered terms", closed, map[string]string{"LICENSE": shield + "Any use is allowed.\n"}, []string{"LIC-FILES LICENSE: differs from the copy embedded in formula"}},

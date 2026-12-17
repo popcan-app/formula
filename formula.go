@@ -24,6 +24,9 @@ var apache []byte
 //go:embed shared/licenses/PolyForm-Shield-1.0.0.md
 var shield []byte
 
+//go:embed shared/licenses/GPL-3.0.txt
+var gpl []byte
+
 //go:embed CLA.md
 var cla []byte
 
@@ -51,7 +54,7 @@ func Assets() (check.Assets, error) {
 		Rules:        Rules,
 		Registry:     reg,
 		Shared:       scripts,
-		Licenses:     map[string][]byte{config.Apache: apache, config.Shield: shield},
+		Licenses:     map[string][]byte{config.Apache: apache, config.Shield: shield, config.GPL: gpl},
 		Contributing: map[string][]byte{"CLA.md": cla, "CONTRIBUTING.md": contributing},
 	}, nil
 }

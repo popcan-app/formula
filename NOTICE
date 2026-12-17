@@ -15,5 +15,9 @@ Shield License 1.0.0 by the PolyForm Project, copied unchanged so that formula
 can write it into the repositories licensed under it. It does not apply to
 formula.
 
+shared/licenses/GPL-3.0.txt is the official text of the GNU General Public
+License version 3 by the Free Software Foundation, copied unchanged for the same
+purpose. It does not apply to formula, which contains no GPL code.
+
 Go dependencies are fetched through go.mod and are not included in this
 repository; each carries its own licence.

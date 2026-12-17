@@ -7,7 +7,7 @@
 | `docs/RULES.md` | The rules. Embedded into the binary; `formula sync` writes it byte-identical into every repository and `RULES-COPY` compares against the embedded copy. |
 | `registry.toml` | Every repository: status, stack, visibility, licence, allowed sibling deps, the name a planned move gives it. Embedded; parsed and validated at start (no cycles, no unknown or retired deps). |
 | `shared/*.sh` | Scripts installed byte-identical into `scripts/` (`check-fast.sh`, `fuzz.sh`, `siblings-refs.sh`, `check-cla.sh`). Embedded. |
-| `LICENSE`, `shared/licenses/` | The official licence texts written as `LICENSE` (and `LICENSES/Apache-2.0.txt`) into public repositories. Embedded. |
+| `LICENSE`, `shared/licenses/` | The official licence texts (Apache-2.0, PolyForm Shield, GPL-3.0) written as `LICENSE` (and `LICENSES/Apache-2.0.txt`) into public repositories. Embedded. |
 | `CLA.md`, `CONTRIBUTING.md` | The contributor agreement and how to accept it, written into public repositories. Embedded. |
 | `templates/` | Starting points copied once and then owned by each repository. Not embedded; nothing checks them byte for byte. |
 | `formula.go` | The root package: `//go:embed` of the embedded pieces and `Assets()`, which parses the registry once per run. |
