@@ -95,7 +95,7 @@ Skipped when the repository is not in the registry. Private: a root file named `
 - `LICENSE` is missing, not a regular file, or not byte-identical to the official text of the registry's licence embedded in formula (`Apache-2.0`: formula's own `LICENSE`; `LicenseRef-PolyForm-Shield-1.0.0`: `shared/licenses/PolyForm-Shield-1.0.0.md`; `GPL-3.0-only`: `shared/licenses/GPL-3.0.txt`);
 - a `package.json` whose `license` is not `Apache-2.0`, `GPL-3.0-only` under the GPL, or `SEE LICENSE IN LICENSE` under PolyForm Shield;
 - a repository whose stack is `image` has no `NOTICE`;
-- under GPL-3.0-only, `LICENSES/Apache-2.0.txt` is missing or not the official text, or there is no `NOTICE`;
+- under GPL-3.0-only, `LICENSES/Apache-2.0.txt` is missing or not the official text, or there is no `NOTICE`, or it carries one of the two PolyForm lines;
 - under PolyForm Shield, `LICENSES/Apache-2.0.txt` is missing or not the official text; `NOTICE` is missing, lacks the exact `Required Notice:` or `Licensor Line of Business:` line of LIC-2, has them apart or in the other order, or has another line starting with `Required Notice:` or `Licensor Line of Business:`.
 
 **Fix:** `formula sync` writes the licence texts and prints the `NOTICE` lines; set `license` in every `package.json`; in a private repository remove the licence file.

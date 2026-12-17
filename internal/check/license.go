@@ -77,13 +77,25 @@ func (c *ctx) checkNotice() {
 		}
 		return
 	}
-	if !shield {
+	gpl := c.entry.License == config.GPL
+	if !shield && !gpl {
 		return
 	}
-	if data, ok := c.read("NOTICE"); ok {
-		for _, problem := range noticeProblems(string(data)) {
-			c.add("LIC-FILES", "NOTICE", problem)
+	data, ok := c.read("NOTICE")
+	if !ok {
+		return
+	}
+	if gpl {
+		for _, line := range []string{requiredNotice, lineOfBusiness} {
+			prefix, _, _ := strings.Cut(line, ":")
+			if strings.Contains("\n"+string(data), "\n"+prefix+":") {
+				c.addf("LIC-FILES", "NOTICE", "has a %q line: a %s repository adds no PolyForm terms", prefix, config.GPL)
+			}
 		}
+		return
+	}
+	for _, problem := range noticeProblems(string(data)) {
+		c.add("LIC-FILES", "NOTICE", problem)
 	}
 }
 

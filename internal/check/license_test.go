@@ -81,6 +81,7 @@ func TestPublicRepositoryFiles(t *testing.T) {
 		{"gpl with the apache text", copyleft, map[string]string{"LICENSE": apache}, []string{"LIC-FILES LICENSE: differs from the copy embedded in formula"}},
 		{"gpl with an added term", copyleft, map[string]string{"LICENSE": gpl + "No commercial use.\n"}, []string{"LIC-FILES LICENSE: differs from the copy embedded in formula"}},
 		{"gpl without notice", copyleft, map[string]string{"NOTICE": ""}, []string{"LIC-FILES NOTICE: missing: a GPL-3.0-only repository"}},
+		{"gpl with the shield notice", copyleft, map[string]string{"NOTICE": "goodgpl\n" + ShieldNotice + "\n"}, []string{"LIC-FILES NOTICE: has a \"Licensor Line of Business\" line", "LIC-FILES NOTICE: has a \"Required Notice\" line"}},
 		{"gpl without the apache text", copyleft, map[string]string{"LICENSES/Apache-2.0.txt": ""}, []string{"LIC-FILES LICENSES/Apache-2.0.txt: missing"}},
 		{"gpl package says or later", copyleft, map[string]string{"package.json": `{"private": true, "license": "GPL-3.0-or-later"}`}, []string{`license is "GPL-3.0-or-later", want "GPL-3.0-only"`}},
 		{"gpl without the agreement", copyleft, map[string]string{"CLA.md": ""}, []string{"LIC-CLA CLA.md: missing"}},
