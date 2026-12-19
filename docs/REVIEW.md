@@ -74,7 +74,7 @@
 - [ ] Everything new works by keyboard alone; a key-capturing surface has a documented way out that is never forwarded; single-key shortcuts are scoped to focus or can be turned off (A11Y-2).
 - [ ] Route changes move focus and set the title; dialogs take, keep and return focus; nothing sticky hides the focused element; the focus indicator is an outline that forced-colours mode shows (A11Y-3).
 - [ ] Every control and meaningful image has a name; icon-only controls have a tooltip or title with the same text, and tooltips open on focus and close with Escape; a control's name starts with its visible text (A11Y-4).
-- [ ] Names, descriptions, `aria-*` text, tooltips and announcements come from the translation catalogue (A11Y-5).
+- [ ] Names, descriptions, `aria-*` text, tooltips and announcements come from the translation catalogue; kit defaults can be replaced through props (A11Y-5).
 - [ ] Colour is not the only signal; new colour pairs have contrast tests (4.5:1 text, 3:1 non-text) in every theme (A11Y-6).
 - [ ] Targets are at least 24 px, 44 px in the large density; dragging has a click and keyboard alternative (A11Y-7).
 - [ ] Reduced motion, forced colours and more contrast are handled; text at 200% and a 320 px wide viewport still work (A11Y-8).
