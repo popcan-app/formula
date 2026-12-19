@@ -38,6 +38,10 @@ An entry needs a non-empty reason and a clean relative path; an unknown check id
 | `SEC-UNSAFE` | error | SEC-1, EXC-2 |
 | `UI-STORIES` | error | UI-6, TEST-1 |
 | `UI-TOKENS` | error | UI-1 |
+| `A11Y-TABINDEX` | error | A11Y-2 |
+| `A11Y-OUTLINE` | error | A11Y-3 |
+| `A11Y-ALT` | error | A11Y-4 |
+| `A11Y-ZOOM` | error | A11Y-8 |
 | `REPO-READ` | error | AGT-7 |
 
 ## CFG-MISSING (warning)
@@ -142,6 +146,24 @@ Only with `[checks] ui = true`. A `.tsx` file under `packages/<name>/src/` that 
 ## UI-TOKENS (error)
 
 Only with `[checks] ui = true`. In `.css` and script files under `packages/` outside `packages/tokens/`, with comments blanked: a hex colour (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`), a colour function (`rgb(`, `rgba(`, `hsl(`, `hsla(`, `hwb(`, `oklch(`, `oklab(`) or a Tailwind palette class (`bg-`, `text-`, `border-`, `ring-`, `fill-`, `stroke-`, `from-`, `via-`, `to-` and the like followed by a palette colour and shade, or `white`/`black`). In script files a match counts only inside a string or template literal, so private fields such as `#add` are not colours. **Fix:** use a token from `@popcan/tokens`.
+
+**Accessibility scans.** The `A11Y-*` checks read script files (as `SEC-UNSAFE` does), `.html` and `.htm` files and, for `A11Y-OUTLINE`, `.css` files anywhere in the tree, except tests (`*.test.*`, `*.spec.*`), whose markup is never shipped. Comments are blanked (`<!-- -->` in HTML); in script files a construct that belongs in code (an attribute, a tag) counts only outside strings, and a class name only inside one. They catch the few mistakes a lexer can see without false alarms; everything else in A11Y is review and the kit's own tests (A11Y-11).
+
+## A11Y-TABINDEX (error)
+
+A positive `tabindex`: `tabIndex={1}`, `tabIndex="2"`, `tabindex="3"` in HTML, `tabIndex: 4` in an object, `el.tabIndex = 5`. `0`, `-1` and expressions pass. **Fix:** use `0` or `-1` and put the element where it belongs in the DOM.
+
+## A11Y-OUTLINE (error)
+
+Only with `[checks] ui = true`. The Tailwind class `outline-none`, with or without variants and the important mark (`focus:outline-none`, `!outline-none`, `outline-none!`), in a string or template literal of a script file, in an HTML file or in CSS (`@apply outline-none`). Tailwind's `outline-hidden` looks the same but keeps a transparent outline that forced-colours mode shows. Plain CSS declarations such as `outline: none` are not reported: they are often right inside a `:not(:focus-visible)` or forced-colours block, which a lexer cannot tell. **Fix:** `outline-hidden`, with the focus indicator as an outline.
+
+## A11Y-ALT (error)
+
+An `<img` tag (lower case, so components such as `<Image>` are not read) in code or HTML whose attributes, up to the closing `>` (JSX braces and quoted values followed, 8 KiB at most), name none of `alt`, `aria-label`, `aria-labelledby`, `title`, a spread `{...props}`, or `role` `presentation` or `none`. A tag that does not close within the limit is not reported. **Fix:** `alt` with a short description, or `alt=""` for a decorative image.
+
+## A11Y-ZOOM (error)
+
+In script and HTML files: `user-scalable=no` or `user-scalable=0`, or a `maximum-scale` below 2, the values a viewport meta uses to stop people zooming. **Fix:** drop both; `width=device-width, initial-scale=1` is enough.
 
 ## REPO-READ (error)
 

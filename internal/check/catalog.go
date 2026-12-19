@@ -38,6 +38,10 @@ var Catalog = []Info{
 	{"SEC-UNSAFE", Error, []string{"SEC-1", "EXC-2"}, "remove it, or list the file in unsafe-allowlist.txt with a reason in the module README"},
 	{"UI-STORIES", Error, []string{"UI-6", "TEST-1"}, "add <component>.stories.tsx beside the component"},
 	{"UI-TOKENS", Error, []string{"UI-1"}, "use a token from @popcan/tokens instead of a raw colour"},
+	{"A11Y-TABINDEX", Error, []string{"A11Y-2"}, "use tabindex 0 or -1 and order the DOM instead"},
+	{"A11Y-OUTLINE", Error, []string{"A11Y-3"}, "use outline-hidden, which keeps a transparent outline that forced-colours mode can show"},
+	{"A11Y-ALT", Error, []string{"A11Y-4"}, "give the image an alt: a short description, or alt=\"\" when it is decorative"},
+	{"A11Y-ZOOM", Error, []string{"A11Y-8"}, "drop user-scalable=no and any maximum-scale below 2 from the viewport meta"},
 	{"REPO-READ", Error, []string{"AGT-7"}, "remove generated trees from the repository, or allow REPO-READ for a generated path with its reason"},
 }
 

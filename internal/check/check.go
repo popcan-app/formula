@@ -81,6 +81,7 @@ func Run(dir string, a Assets) (Report, error) {
 	c.checkImages()
 	c.checkUnsafe()
 	c.checkUI()
+	c.checkA11y()
 	return c.finish(abs), nil
 }
 

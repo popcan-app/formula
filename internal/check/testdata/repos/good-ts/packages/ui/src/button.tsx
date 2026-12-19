@@ -1,5 +1,5 @@
-// a #fff comment and bg-red-500
 export function Button() {
-  return <button className="bg-primary text-foreground" data-slot="button" />
+  return <button className="bg-primary text-foreground outline-hidden focus-visible:outline-2" data-slot="button" tabIndex={0} />
 }
+export const Icon = () => <img src="icon.svg" alt="" />
 class A { #abc = 1 }

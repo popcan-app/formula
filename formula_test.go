@@ -18,7 +18,7 @@ func TestAssets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.HasPrefix(a.Rules, []byte("<!-- formula-rules v4 -->\n")) {
+	if !bytes.HasPrefix(a.Rules, []byte("<!-- formula-rules v5 -->\n")) {
 		t.Errorf("RULES.md does not start with the version line")
 	}
 	for _, name := range []string{"check-cla.sh", "check-fast.sh", "fuzz.sh", "siblings-refs.sh"} {

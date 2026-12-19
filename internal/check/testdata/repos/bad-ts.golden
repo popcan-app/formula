@@ -1,4 +1,10 @@
-repo badts: 26 errors, 1 warnings
+repo badts: 32 errors, 1 warnings
+error A11Y-ALT packages/kit/index.html: line 3: <img> without alt
+error A11Y-ALT packages/kit/src/card.tsx: line 8: <img> without alt
+error A11Y-OUTLINE packages/kit/src/card.tsx: line 8: outline-none removes the focus outline in forced-colours mode
+error A11Y-TABINDEX packages/kit/src/card.tsx: line 8: positive tabindex
+error A11Y-ZOOM packages/kit/index.html: line 2: viewport sets maximum-scale=1, below 2
+error A11Y-ZOOM packages/kit/index.html: line 2: viewport sets user-scalable=no
 error DEP-DIRECTION package.json: b uses a bare link:b, so no repository can be told
 error DEP-DIRECTION package.json: c points outside the workspace (../../escape)
 error DEP-DIRECTION package.json: depends on ghost, which is not in the registry

@@ -64,9 +64,25 @@
 - [ ] `NOTICE` and the licence texts inside the image cover every new third-party part (IMG-6, LIC-5).
 - [ ] CI caches in the registry, not the GitHub Actions cache (IMG-7).
 - [ ] The image was booted and the change was seen working (IMG-8, VERIFY-2).
-- [ ] Components use tokens only, pass `className` and `data-slot`, handle long and right-to-left text, are keyboard-operable with focus rings and names, and have a story with every state (UI-1 to UI-6).
+- [ ] Components use tokens only, pass `className` and `data-slot`, handle long and right-to-left text, are keyboard-operable with focus rings and names (A11Y), and have a story with every state (UI-1 to UI-6).
 - [ ] No setState in effects, no ref access or impure calls during render; motion through the shared primitives (UI-7, UI-8).
 - [ ] UI was verified by types, lint, tests and reasoning, not by a headless browser or screenshots (VERIFY-1).
+
+## Accessibility
+
+- [ ] The change keeps WCAG 2.2 AA; a gap it leaves is in `docs/DECISIONS.md` and the accessibility statement (A11Y-1).
+- [ ] Everything new works by keyboard alone; a key-capturing surface has a documented way out that is never forwarded (A11Y-2).
+- [ ] Route changes move focus and set the title; dialogs take, keep and return focus; the focus indicator is an outline that forced-colours mode shows (A11Y-3).
+- [ ] Every control and meaningful image has a name; icon-only controls have a tooltip or title with the same text; a control's name starts with its visible text (A11Y-4).
+- [ ] Names, descriptions, `aria-*` text, tooltips and announcements come from the translation catalogue (A11Y-5).
+- [ ] Colour is not the only signal; new colour pairs have contrast tests (4.5:1 text, 3:1 non-text) in every theme (A11Y-6).
+- [ ] Targets are at least 24 px, 44 px in the large density (A11Y-7).
+- [ ] Reduced motion, forced colours and more contrast are handled; text at 200% and a 320 px wide viewport still work (A11Y-8).
+- [ ] Async status and streamed output go through persistent live regions, announced in completed pieces, never by mounting a region with its text (A11Y-9).
+- [ ] Any new time limit can be turned off or extended; actionable notifications stay while focused or hovered (A11Y-10).
+- [ ] The axe pass over the stories is green without new blanket exclusions; composite widgets have keyboard and ARIA tests (A11Y-11).
+- [ ] No text claims "accessible", "compliant" or "conformant" without a dated audit; the accessibility statement lists the change's known limits (A11Y-12).
+- [ ] Device-side views have content descriptions, and nothing hides or spoofs the accessibility state toward other apps without a recorded decision (A11Y-13).
 
 ## Licensing, style and CI
 

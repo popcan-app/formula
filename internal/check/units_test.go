@@ -96,6 +96,110 @@ func TestScanColors(t *testing.T) {
 	}
 }
 
+func TestScanTabIndex(t *testing.T) {
+	tests := []struct {
+		name, path, src string
+		want            []string
+	}{
+		{"jsx number", "a.tsx", "<div tabIndex={1} />", []string{"1 positive tabindex"}},
+		{"jsx string", "a.tsx", "<div\n  tabIndex=\"2\" />", []string{"2 positive tabindex"}},
+		{"object prop", "a.ts", "const p = { tabIndex: 3 }", []string{"1 positive tabindex"}},
+		{"dom assignment", "a.ts", "el.tabIndex = 10", []string{"1 positive tabindex"}},
+		{"html", "a.html", "<button tabindex=\"1\">x</button>\n<!-- tabindex=\"5\" -->", []string{"1 positive tabindex"}},
+		{"zero and minus one", "a.tsx", "<a tabIndex={0} /><b tabIndex={-1} /><i tabindex=\"0\" />", nil},
+		{"expression", "a.tsx", "<div tabIndex={active ? 0 : -1} />", nil},
+		{"comparison", "a.ts", "if (el.tabIndex === 1) {}", nil},
+		{"string and comment", "a.ts", "// tabIndex={1}\nconst s = \"tabindex=1\"", nil},
+		{"css ignored", "a.css", ".a { tabindex: 1 }", nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := hitLines(ScanTabIndex(tt.path, []byte(tt.src)))
+			if !slices.Equal(got, append([]string{}, tt.want...)) {
+				t.Errorf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestScanImgAlt(t *testing.T) {
+	tests := []struct {
+		name, path, src string
+		want            []string
+	}{
+		{"jsx without alt", "a.tsx", "<img src={url} />", []string{"1 <img> without alt"}},
+		{"jsx arrow in attribute", "a.tsx", "<img\n  onLoad={() => a > b}\n  src={url}\n/>", []string{"1 <img> without alt"}},
+		{"html without alt", "a.html", "<p>\n<img src=\"a.png\" class=\"x\">", []string{"2 <img> without alt"}},
+		{"alt after arrow", "a.tsx", "<img onLoad={() => a > b} alt=\"\" src={url} />", nil},
+		{"empty alt", "a.html", "<img src=\"a.png\" alt=\"\">", nil},
+		{"bare alt in html", "a.html", "<img alt src=\"a.png\">", nil},
+		{"aria-label", "a.tsx", "<img src={u} aria-label={name} />", nil},
+		{"spread", "a.tsx", "<img {...props} />", nil},
+		{"presentation", "a.tsx", "<img src={u} role=\"presentation\" />", nil},
+		{"alt containing gt", "a.tsx", "<img src={u} alt=\"a > b\" />", nil},
+		{"inside a string", "a.tsx", "const hostile = \"<img src=x onerror=alert(1)>\"", nil},
+		{"inside a comment", "a.html", "<!-- <img src=x> -->", nil},
+		{"unclosed tag", "a.tsx", "<img src={u}", nil},
+		{"other tags", "a.tsx", "<image href={u} /><Img src={u} alt=\"\" />", nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := hitLines(ScanImgAlt(tt.path, []byte(tt.src)))
+			if !slices.Equal(got, append([]string{}, tt.want...)) {
+				t.Errorf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestScanZoom(t *testing.T) {
+	tests := []struct {
+		name, path, src string
+		want            []string
+	}{
+		{"user-scalable no", "a.html", `<meta name="viewport" content="width=device-width, user-scalable=no">`, []string{"1 viewport sets user-scalable=no"}},
+		{"user-scalable 0", "a.html", `<meta name="viewport" content="user-scalable=0">`, []string{"1 viewport sets user-scalable=no"}},
+		{"maximum-scale 1", "a.html", "<meta name=\"viewport\"\n content=\"initial-scale=1, maximum-scale=1.0\">", []string{"2 viewport sets maximum-scale=1.0, below 2"}},
+		{"both in script", "a.tsx", `meta.content = "maximum-scale=1, user-scalable=no"`, []string{"1 viewport sets user-scalable=no", "1 viewport sets maximum-scale=1, below 2"}},
+		{"allowed", "a.html", `<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">`, nil},
+		{"maximum-scale 2", "a.html", `<meta name="viewport" content="maximum-scale=2">`, nil},
+		{"comment", "a.html", `<!-- user-scalable=no -->`, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := hitLines(ScanZoom(tt.path, []byte(tt.src)))
+			if !slices.Equal(got, append([]string{}, tt.want...)) {
+				t.Errorf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestScanOutline(t *testing.T) {
+	msg := "outline-none removes the focus outline in forced-colours mode"
+	tests := []struct {
+		name, path, src string
+		want            []string
+	}{
+		{"class string", "a.tsx", `<button className="rounded outline-none focus-visible:ring-2" />`, []string{"1 " + msg}},
+		{"variant and important", "a.ts", "const c = cn(\"focus:outline-none\",\n  `!outline-none`, 'outline-none!')", []string{"1 " + msg, "2 " + msg, "2 " + msg}},
+		{"css apply", "a.css", ".a { @apply outline-none; }\n/* outline-none */", []string{"1 " + msg}},
+		{"html class", "a.html", `<a class="outline-none">x</a>`, []string{"1 " + msg}},
+		{"outline-hidden", "a.tsx", `<button className="outline-hidden focus-visible:outline-2" />`, nil},
+		{"identifier and comment", "a.ts", "// outline-none\nconst outlineNone = 1", nil},
+		{"longer class", "a.tsx", `<p className="outline-none-x x-outline-none" />`, nil},
+		{"css declarations are not classes", "a.css", ".a:not(:focus-visible) { outline-style: none; outline: none }", nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := hitLines(ScanOutline(tt.path, []byte(tt.src)))
+			if !slices.Equal(got, append([]string{}, tt.want...)) {
+				t.Errorf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestCheckDockerfile(t *testing.T) {
 	d := "@sha256:" + strings.Repeat("0", 64)
 	tests := []struct {
@@ -246,7 +350,7 @@ func TestParsePackage(t *testing.T) {
 }
 
 func FuzzScanners(f *testing.F) {
-	for _, s := range []string{"import \"unsafe\"", "FROM a AS b\nUSER x", "check: a\n\tformula check .", "<p className=\"bg-red-500\">", "${", "\\\n\\"} {
+	for _, s := range []string{"import \"unsafe\"", "FROM a AS b\nUSER x", "check: a\n\tformula check .", "<p className=\"bg-red-500\">", "<img src={() => a > b} tabIndex={1}", "<!-- <img", "maximum-scale=.5 outline-none", "${", "\\\n\\"} {
 		f.Add(s)
 	}
 	f.Fuzz(func(t *testing.T, s string) {
@@ -255,6 +359,12 @@ func FuzzScanners(f *testing.F) {
 		ScanScript(src)
 		ScanColors("x.tsx", src)
 		ScanColors("x.css", src)
+		for _, p := range []string{"x.tsx", "x.html", "x.css"} {
+			ScanTabIndex(p, src)
+			ScanImgAlt(p, src)
+			ScanZoom(p, src)
+			ScanOutline(p, src)
+		}
 		CheckDockerfile(s)
 		ParseMakefile(s).RunsFormula("check")
 		_, _ = ParsePackage(src)

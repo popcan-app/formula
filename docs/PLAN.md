@@ -21,14 +21,16 @@ formula is the rules repository of popcan-app: the rules text, the registry, tem
    - `DEP-PINS`: workflow sibling checkouts use `ref: ${{ steps.siblings.outputs.<name> }}` after an `id: siblings` step, the canary schedule exists, `siblings.toml` is well-formed and complete (dojo's check, owner `popcan-app`).
    - `REL-HARDENED`: every `uses:` pinned by a 40-hex SHA, `permissions: {}` at the top, `persist-credentials: false` on every checkout.
    - `GEN-DIFF`: a `[generated]` list in `formula.toml` and a `check` recipe ending in `git diff --exit-code` over it (GEN-1).
-   - `MOD-LINTS`: `.golangci.yml` keeps the template's baseline linters and formatters; `.oxlintrc.json` keeps correctness at error; `tsconfig` keeps `strict` and `noUncheckedIndexedAccess`.
+   - `MOD-LINTS`: `.golangci.yml` keeps the template's baseline linters and formatters; `.oxlintrc.json` keeps correctness at error and, once label has gone through its findings, the `jsx-a11y` plugin with a curated rule set (DECISIONS.md 34); `tsconfig` keeps `strict` and `noUncheckedIndexedAccess`.
    - `SHARED-DEPS`: Go repositories have a `vuln` target; TypeScript repositories have `bunfig.toml` with `exact = true`.
    - `MOD-EXIT`: `os.Exit`, `log.Fatal` and `panic` outside `cmd/` and tests (until then `forbidigo` in the template covers it).
+   - `A11Y-AXE`: with `[checks] ui = true`, a kit with stories has an automated accessibility pass in its tests (an axe dependency in the root `package.json` and a test or Storybook test configuration that runs it over every story), so A11Y-11 cannot be dropped silently.
    - `formula siblings bump [NAME...]` and `formula siblings status`, writing `siblings.toml` from the siblings' local HEADs (refusing dirty trees and warning on unpushed commits).
 3. **Public repositories (2026-12-05) — done.** Every repository except portal is public under Apache-2.0 (DECISIONS.md 28): the registry says so, and formula, label, popcan and translations carry `LICENSE`, `Apache-2.0` in their `package.json` files and `NOTICE` where third-party material needs it.
 4. **PolyForm Shield and the contributor agreement (2026-12-09) — done in formula.** Rules v2 (DECISIONS.md 29, 30): popcan, device, label and translations move to the PolyForm Shield License 1.0.0, formula and contracts stay Apache-2.0, and every public repository carries the CLA, `CONTRIBUTING.md` and the `cla` job. Each repository follows with `formula sync` and its `siblings.toml` pin.
 5. **CI for formula itself — when the repository is pushed.** `.github/workflows/ci.yml` runs `make check`, `make vuln` and the nightly fuzz job; it needs nothing beyond the default token.
 6. **GPL-3.0-only for store (2026-12-17) — done in formula.** Rules v4 (DECISIONS.md 33). Every other repository follows with `formula sync` and its `siblings.toml` pin.
+7. **Accessibility (2026-12-19) — done in formula.** Rules v5 (DECISIONS.md 34): the A11Y section and the checks `A11Y-TABINDEX`, `A11Y-OUTLINE`, `A11Y-ALT` and `A11Y-ZOOM`. Every repository follows with `formula sync` and its `siblings.toml` pin; label, popcan and portal replace `outline-none` with `outline-hidden` in the same piece of work.
 
 ## Next repositories
 

@@ -29,7 +29,7 @@ func TestCommands(t *testing.T) {
 		wantErr error
 		want    []string
 	}{
-		{"rules", []string{"rules"}, nil, []string{"<!-- formula-rules v4 -->", "## AGT"}},
+		{"rules", []string{"rules"}, nil, []string{"<!-- formula-rules v5 -->", "## AGT"}},
 		{"check fails on an empty repository", []string{"check", empty}, errFailed, []string{"error   RULES-COPY docs/RULES.md: missing", "fix: run formula sync", "warning CFG-MISSING (repository)"}},
 		{"sync dry run", []string{"sync", "--dry-run", empty}, nil, []string{"create    docs/RULES.md", "dry run: nothing written"}},
 		{"bad format", []string{"check", "--format", "xml", empty}, nil, nil},

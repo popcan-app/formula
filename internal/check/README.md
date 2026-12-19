@@ -8,7 +8,7 @@ API:
 - `Workspace(dir, Assets)`: keyed by directory name, runs `Run` on each non-hidden subdirectory that has a `formula.toml` or a registered name (failing when `formula.toml` names another repository), lists git checkouts the registry does not know and symlinked entries as failing rows, and adds a row for every registered repository that is absent.
 - `Catalog`, `Lookup`, `Excusable`: every check id with its severity, rules and fix hint.
 - `LicenseFiles`, `ShieldNotice`, `HasShieldNotice`: the licence files a registry entry needs and the two `NOTICE` lines of a PolyForm Shield repository, shared with `internal/install`.
-- Pure helpers with their own tests: `ScanGo`, `ScanScript`, `ScanColors`, `CheckDockerfile`, `ParseMakefile`, `ParsePackage`, `FirstParagraph`.
+- Pure helpers with their own tests: `ScanGo`, `ScanScript`, `ScanColors`, `ScanTabIndex`, `ScanImgAlt`, `ScanZoom`, `ScanOutline`, `CheckDockerfile`, `ParseMakefile`, `ParsePackage`, `FirstParagraph`.
 
 Guarantees:
 

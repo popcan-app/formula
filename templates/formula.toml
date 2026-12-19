@@ -4,7 +4,7 @@ name = "{repo}"
 [checks]
 # Go repositories fuzz by default; set false only with the reason in docs/DECISIONS.md (EXC-4).
 # fuzz = false
-# UI-STORIES and UI-TOKENS, for the kit and for apps that render it.
+# UI-STORIES, UI-TOKENS and A11Y-OUTLINE, for the kit and for apps that render it.
 # ui = true
 
 # [[allow]]
