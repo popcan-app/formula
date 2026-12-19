@@ -1,6 +1,7 @@
 package check
 
 import (
+	"bytes"
 	"fmt"
 	"path"
 	"regexp"
@@ -64,7 +65,7 @@ func blankHTMLComments(src []byte) []byte {
 			continue
 		}
 		end := len(out)
-		if j := strings.Index(string(out[i+4:]), "-->"); j >= 0 {
+		if j := bytes.Index(out[i+4:], []byte("-->")); j >= 0 {
 			end = i + 4 + j + 3
 		}
 		for k := i; k < end; k++ {
@@ -84,7 +85,7 @@ func ScanTabIndex(p string, src []byte) []Hit {
 	}
 	var hits []Hit
 	for _, loc := range positiveTabIndex.FindAllIndex(t.code, -1) {
-		if t.inString(loc[0]) {
+		if t.inString(loc[0]) || loc[0] > 0 && t.code[loc[0]-1] == '-' {
 			continue
 		}
 		hits = append(hits, Hit{lineOf(t.code, loc[0]), "positive tabindex"})
@@ -98,11 +99,17 @@ func ScanImgAlt(p string, src []byte) []Hit {
 		return nil
 	}
 	var hits []Hit
+	seen := 0
 	for _, loc := range imgOpen.FindAllIndex(t.code, -1) {
-		if t.inString(loc[0]) {
+		if loc[0] < seen || t.inString(loc[0]) {
 			continue
 		}
-		body, closed := tagBody(t.code, loc[0]+len("<img"), t.script)
+		from := loc[0] + len("<img")
+		body, closed := tagBody(t.code, from, t.script)
+		seen = min(len(t.code), from+maxTagBytes)
+		if closed {
+			seen = from + len(body)
+		}
 		if !closed || imgNamed.Match(body) {
 			continue
 		}

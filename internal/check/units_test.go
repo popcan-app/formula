@@ -111,6 +111,7 @@ func TestScanTabIndex(t *testing.T) {
 		{"comparison", "a.ts", "if (el.tabIndex === 1) {}", nil},
 		{"string and comment", "a.ts", "// tabIndex={1}\nconst s = \"tabindex=1\"", nil},
 		{"css ignored", "a.css", ".a { tabindex: 1 }", nil},
+		{"data attribute", "a.html", "<div data-tabindex=\"2\"></div>", nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -141,6 +142,8 @@ func TestScanImgAlt(t *testing.T) {
 		{"inside a comment", "a.html", "<!-- <img src=x> -->", nil},
 		{"unclosed tag", "a.tsx", "<img src={u}", nil},
 		{"other tags", "a.tsx", "<image href={u} /><Img src={u} alt=\"\" />", nil},
+		{"two tags", "a.html", "<img alt=\"\" src=\"a\">\n<img src=\"b\">", []string{"2 <img> without alt"}},
+		{"many unclosed tags", "a.tsx", strings.Repeat("<img {", 1<<16), nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
