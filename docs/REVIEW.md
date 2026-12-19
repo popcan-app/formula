@@ -94,7 +94,7 @@
 - [ ] Comments explain only the non-obvious (STYLE-2).
 - [ ] Every file is in English (STYLE-1); names and layout follow STYLE-4 and STYLE-5.
 - [ ] Lint configs were not loosened; no `//nolint` without a reason, no `@ts-ignore` (STYLE-7).
-- [ ] Widget and page modules, examples and guide snippets have one default export (the widget or page) and named exports for `meta`, `db`, sources, actions and pages, import only from `popcan/widgets` and locked packages, and keep render pure (STYLE-8).
+- [ ] Modules in `widgets/<slug>/` and the examples, templates and guide snippets that show them keep STYLE-8: at most one default export per file (the main widget in `index.tsx`, the page in `pages/<name>.tsx`), named exports for the rest, imports only from `popcan/widgets`, `popcan/test` in `test.ts`, the module's own files and locked packages, hooks only while a view draws; skill views and loose pages keep their existing shape (STYLE-8).
 - [ ] Every `[[allow]]` in `formula.toml` has a reason that still holds (EXC-1); departures from unchecked rules are in `docs/DECISIONS.md` (EXC-3, EXC-4).
 - [ ] Workflows: actions pinned by SHA, `permissions: {}` with per-job grants, `persist-credentials: false`, the checkout token only where needed (REL-3).
 - [ ] Sibling checkouts use the `siblings.toml` pins, and the jobs that check out siblings run on the `23 2 * * *` canary (REL-4).

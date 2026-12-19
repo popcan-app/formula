@@ -31,6 +31,7 @@ formula is the rules repository of popcan-app: the rules text, the registry, tem
 5. **CI for formula itself — when the repository is pushed.** `.github/workflows/ci.yml` runs `make check`, `make vuln` and the nightly fuzz job; it needs nothing beyond the default token.
 6. **GPL-3.0-only for store (2026-12-17) — done in formula.** Rules v4 (DECISIONS.md 33). Every other repository follows with `formula sync` and its `siblings.toml` pin.
 7. **Accessibility (2026-12-19) — done in formula.** Rules v5 (DECISIONS.md 34): the A11Y section and the checks `A11Y-TABINDEX`, `A11Y-OUTLINE`, `A11Y-ALT` and `A11Y-ZOOM`. Every repository follows with `formula sync` and its `siblings.toml` pin; label, popcan and portal replace `outline-none` with `outline-hidden` in the same piece of work.
+8. **Widget module house style (2026-12-20) — done in formula, sync pending.** Rules v6 (DECISIONS.md 35, 36): STYLE-8 for modules in `widgets/<slug>/`. The sync waits for the widgets rework to land, because every local `make check` reads the formula checkout beside it: when the rework is done, each active repository (popcan, label, agents, translations, contracts, device) runs `formula sync` and moves the formula pin in `siblings.toml` in one commit, then the shared formula checkout moves to head. Until then the shared checkout stays on v5 and the nightly canary (CI in popcan, label, agents, translations and contracts, release in device) fails `RULES-COPY`.
 
 ## Next repositories
 
