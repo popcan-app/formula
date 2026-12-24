@@ -57,12 +57,6 @@ visibility = "public"
 license = "LicenseRef-PolyForm-Shield-1.0.0"
 deps = ["contracts", "device", "label", "translations"]
 
-[repos.relay]
-status = "planned"
-stack = "go"
-visibility = "private"
-deps = []
-
 [repos.browser]
 status = "active"
 stack = "go"

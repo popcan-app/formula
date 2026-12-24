@@ -192,3 +192,7 @@ Four waves of agent work on popcan and device were measured: 28 agents, 33 agent
 - **Race detector.** SQLite translated from C runs about thirty times slower under it. Leaving out `modernc.org/sqlite/lib`, `modernc.org/libc` and `modernc.org/memory` cut `internal/backup` from 202 to 25 seconds and `internal/store` from 153 to 15; the whole suite passed. Leaving out the driver package as well gave race reports that vanish when it is instrumented, most likely because its atomics order our own goroutines. So the exclusion is per package, proven, and off at night.
 - **Cost.** A wave pushed together makes a red CI run harder to trace. Commits stay separate, so `git bisect` still finds the one at fault.
 - **No new checks.** Durations and habits cannot be seen in a repository's files; `docs/REVIEW.md` covers them.
+
+## 38. No relay repository (2026-12-25, amends 8 and 28)
+
+The maintainer decided on 2026-12-24 that Popcan has no hosted relay (popcan DECISIONS 275). `registry.toml` no longer lists `relay` as planned, and the question about its visibility is closed. Nothing depended on it.
