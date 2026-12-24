@@ -182,3 +182,13 @@ Review of 35 found that STYLE-8 as first written would refuse code Popcan alread
 - **Hooks.** Hooks run while a view draws: in a `render` or in a component a render draws, which the runner already supports. Never in sources, actions, `load`, migrations or at module scope.
 
 The rollout in 35 was also wrong on one point: repositories on their pin keep their push CI green, but the nightly canary (REL-4) checks out formula at head. In popcan, label, agents, translations, contracts and device that run fails `RULES-COPY` from the first night after v6 until each repository runs `formula sync` and moves its pin; the red canary is the known signal of this gap, not a regression. The sync step is item 8 in `docs/PLAN.md`, owned by whoever finishes the widgets rework: in each active repository `formula sync` plus the `siblings.toml` pin in one commit, then the shared formula checkout moves to head. Until then the shared formula checkout beside the repositories stays at the v5 commit, because every local `make check` reads it (`FORMULA_DIR`).
+
+## 37. Less waiting: how agents work and how long the gate may take (2026-12-24)
+
+Four waves of agent work on popcan and device were measured: 28 agents, 33 agent hours, of which 44% was waiting for CI, 27% other sleeps, 19% other tools and 10% the model. Almost every agent pushed on its own and then followed its CI run; reviews of a few minutes started only after that. The rules version goes to v7.
+
+- **WORK-8 to WORK-11** take the waiting out: check locally, review the local commit, push a wave once, one integrator follows CI, live checks once per stage. WORK-7 now says that work is split by package and that the maintainer may raise the number of agents.
+- **TEST-12 and TEST-13** keep the gate short. In popcan `make check` took 20 minutes in CI, 17 of them `go test -race`, and 10 of 676 test files used `t.Parallel()`. The limits are targets for popcan, which does not meet them yet.
+- **Race detector.** SQLite translated from C runs about thirty times slower under it. Leaving out `modernc.org/sqlite/lib`, `modernc.org/libc` and `modernc.org/memory` cut `internal/backup` from 202 to 25 seconds and `internal/store` from 153 to 15; the whole suite passed. Leaving out the driver package as well gave race reports that vanish when it is instrumented, most likely because its atomics order our own goroutines. So the exclusion is per package, proven, and off at night.
+- **Cost.** A wave pushed together makes a red CI run harder to trace. Commits stay separate, so `git bisect` still finds the one at fault.
+- **No new checks.** Durations and habits cannot be seen in a repository's files; `docs/REVIEW.md` covers them.

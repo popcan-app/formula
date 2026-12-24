@@ -22,6 +22,8 @@
 - [ ] The README of every touched package reflects the change (DOC-1, DOC-2).
 - [ ] Every new security claim has a test that tries to break it (DOC-4).
 - [ ] Decisions taken alone are in `docs/DECISIONS.md`; open questions in `docs/QUESTIONS.md` with a recommended answer (WORK-6).
+- [ ] Parallel work was split by package or folder; nobody waited for CI in a loop; one push carries the wave (WORK-7, WORK-8, WORK-9).
+- [ ] Review happened on the local commit, before the push (WORK-10). Live checks cover the whole stage at once; security, installer and image changes were checked right away (WORK-11).
 - [ ] The repository documents exist and the status line in `AGENTS.md` is current (DOC-3).
 - [ ] `AGENTS.local.md` and `CLAUDE.local.md` are listed in `.gitignore` (AGT-4).
 
@@ -38,6 +40,7 @@
 - [ ] Integration tests against real servers and images run only in local containers or Lima (TEST-9).
 - [ ] Linux-only code is tested on Linux; both GOARCH values compile (TEST-10).
 - [ ] Golden files changed on purpose; generated files were regenerated, not edited (TEST-11, GEN-1, GEN-2).
+- [ ] The gate did not get slower without a recorded reason; new Go tests are parallel where they share nothing, and none takes more than 5 seconds (TEST-12). No slow suite was added to a push (TEST-13).
 
 ## Security and data
 
