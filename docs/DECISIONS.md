@@ -203,3 +203,7 @@ popcan replaced 162 migrations with one before its launch (popcan DECISIONS 350)
 
 - **DB-1** now allows it until the first public release. The one migration takes the number of the newest it replaces, so a database that has them all skips it. An instance that is behind could not go on, so each is updated to the newest migration first. After the release nothing changes: a pushed migration is never edited.
 - **The version stays v7**, because no rule was added, removed or renumbered. Every repository still needs a `formula sync` for the new text.
+
+## 40. check-fast passes when only generated files changed (2026-12-25, amends 22)
+
+`oxfmt` and `oxlint` end with an error when their own settings leave out every file they are given, so `make check-fast` failed on a change whose only TypeScript file is generated. Both get `--no-error-on-unmatched-pattern`. Rejected: leaving out `*.gen.ts` in the script, because each repository names its own exceptions in the settings of the tools. The other repositories get the script with their next `formula sync`.
