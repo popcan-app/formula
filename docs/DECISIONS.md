@@ -196,3 +196,10 @@ Four waves of agent work on popcan and device were measured: 28 agents, 33 agent
 ## 38. No relay repository (2026-12-25, amends 8 and 28)
 
 The maintainer decided on 2026-12-24 that Popcan has no hosted relay (popcan DECISIONS 275). `registry.toml` no longer lists `relay` as planned, and the question about its visibility is closed. Nothing depended on it.
+
+## 39. Migrations may be squashed before the first public release (2026-12-25)
+
+popcan replaced 162 migrations with one before its launch (popcan DECISIONS 350), which DB-1 did not allow.
+
+- **DB-1** now allows it until the first public release. The one migration takes the number of the newest it replaces, so a database that has them all skips it. An instance that is behind could not go on, so each is updated to the newest migration first. After the release nothing changes: a pushed migration is never edited.
+- **The version stays v7**, because no rule was added, removed or renumbered. Every repository still needs a `formula sync` for the new text.
