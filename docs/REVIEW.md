@@ -48,7 +48,7 @@
 - [ ] Untrusted device, app and model content is parsed only behind the boundary `AGENTS.md` declares, with caps (SEC-2).
 - [ ] No log, metric, trace, error or test failure message carries content or secrets (SEC-3).
 - [ ] Fixtures, docs and commit messages contain no real data, domains, hostnames or addresses (SEC-4).
-- [ ] Every new dependency is justified; TypeScript versions are exact (SEC-5).
+- [ ] Every new dependency is justified; TypeScript versions are exact; a repository with npm packages or an image has the weekly look for known holes, and no file names an open one (SEC-5).
 - [ ] State is recorded only after every check passed (SEC-6).
 - [ ] New wire formats between machines are versioned and signed (SEC-7).
 - [ ] Nothing an untrusted party writes raises privilege; security decisions prefer precision (SEC-8, SEC-9).

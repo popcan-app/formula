@@ -227,3 +227,14 @@ Extends 33. The maintainer approved `popcan-app/voice` as a public repository un
 - **The stack `content`.** It holds files people write for a program elsewhere and demands no toolchain. Its `package.json` and `go.mod` files are parts of what people contributed, so formula does not read them: `"private": true` and a licence field mean nothing there and would only stop strangers. The program the content is for checks them. Every other check stays, those for unsafe code and symlinks too.
 - **Its template** is a Makefile alone.
 - **The text of the rules stays as it is for now.** AGT-5 lists the stacks as an example of what the registry says. One more word there would make every repository sync at once, so it waits for the next change of the rules (docs/PLAN.md, 11).
+
+## 43. A weekly look for known holes of npm packages and images (2026-12-30)
+
+`govulncheck` runs on every push and knows only Go. npm packages were compared with nothing, and an image grows old while nobody pushes.
+
+- **Weekly and in a workflow of its own.** A hole becomes known without a change of ours. In the `CI` workflow it would turn `main` red and stop pushes (WORK-9) for a package that may have no newer release yet. GitHub tells the maintainer that the scheduled run failed.
+- **`osv-scanner` for both.** One program, pinned by checksum, reads `bun.lock` and the packages and Go binaries inside an image. Rejected: `bun audit`, which knows nothing of images; a scanner run as a third-party action, one more party with a token.
+- **Every finding fails the job**, whatever its severity: Go's database gives none, so a threshold would hide it. The two jobs are separate, so an image that waits for somebody else's release does not hide a new hole in an npm package.
+- **No list of exceptions in the repository.** It would publish which open holes we know of. A finding that cannot be fixed yet keeps the job red.
+- **One architecture.** Both are built from the same versions.
+- **The version stays v8**, because no rule was added, removed or renumbered. Every repository still needs a `formula sync` for the new text.
