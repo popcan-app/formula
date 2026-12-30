@@ -207,3 +207,15 @@ popcan replaced 162 migrations with one before its launch (popcan DECISIONS 350)
 ## 40. check-fast passes when only generated files changed (2026-12-25, amends 22)
 
 `oxfmt` and `oxlint` end with an error when their own settings leave out every file they are given, so `make check-fast` failed on a change whose only TypeScript file is generated. Both get `--no-error-on-unmatched-pattern`. Rejected: leaving out `*.gen.ts` in the script, because each repository names its own exceptions in the settings of the tools. The other repositories get the script with their next `formula sync`.
+
+## 41. One GPL program inside an Apache-2.0 repository, for voice (2026-12-30)
+
+Extends 33. The maintainer approved `popcan-app/voice` as a public repository under Apache-2.0 whose folder `speak/` is GPL-3.0-or-later. The repository holds two programs that belong to one image: the one that hears is ours and Apache-2.0, the one that speaks links eSpeak NG, which is GPL-3.0-or-later.
+
+- **A folder, not a second repository.** The GPL covers a program and what is linked into it, not what lies beside it (section 5, "aggregate"). `speak/` is a program of its own with its own lock file, tests and licence; the others start it as a process and talk over sockets. Splitting it off would give two repositories for one image, one list of voices and one release.
+- **"Or later" here, "only" in store.** 33 keeps "or later" out because the rights holder does not agree to terms nobody has written yet. `speak/` contains tables and patches of projects that say "or later", and corrections should be able to go back to them, so it takes their terms. The registry still refuses `GPL-3.0-or-later` for a whole repository.
+- **Declared in the registry.** `gpl = ["speak"]` names the folder. Only an Apache-2.0 repository may have one: a Shield or private repository around a GPL program would invite the question of whether the noncompete reaches it.
+- **Checked.** The GPL text and a `NOTICE` in the folder, and one sentence about the folder in the root `NOTICE`. Whether the two sides share code, and whether a release carries the complete source and builds from it, cannot be read from file names and stays in `docs/REVIEW.md`.
+- **Never a dependency.** No repository lists voice in `deps`. Popcan names the image by digest, the user's machine fetches it, and Popcan talks to it over a socket. Whoever ships the image instead takes on LIC-4's conditions.
+- **No stack for Rust.** No check needs one: voice is an `image` repository, which already asks for `NOTICE`, pinned images and a user other than root.
+- **Rules version.** The wording of LIC-1, LIC-2, LIC-4 and LIC-6 changes, so the version goes to v8 as in 33. The nightly run of the other repositories reads formula at head and fails `RULES-COPY` until each one has run `formula sync`.

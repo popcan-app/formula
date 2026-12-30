@@ -18,7 +18,7 @@ func TestAssets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.HasPrefix(a.Rules, []byte("<!-- formula-rules v7 -->\n")) {
+	if !bytes.HasPrefix(a.Rules, []byte("<!-- formula-rules v8 -->\n")) {
 		t.Errorf("RULES.md does not start with the version line")
 	}
 	for _, name := range []string{"check-cla.sh", "check-fast.sh", "fuzz.sh", "siblings-refs.sh"} {
@@ -53,10 +53,15 @@ func TestLicenses(t *testing.T) {
 	for name, want := range map[string]string{
 		"formula": config.Apache, "contracts": config.Apache, "portal": "",
 		"popcan": config.Shield, "device": config.Shield, "label": config.Shield, "translations": config.Shield,
-		"store": config.GPL,
+		"store": config.GPL, "voice": config.Apache,
 	} {
 		if got := a.Registry.Repos[name].License; got != want {
 			t.Errorf("%s is licensed %q, want %q", name, got, want)
+		}
+	}
+	for name, e := range a.Registry.Repos {
+		if want := map[string]string{"voice": "speak"}[name]; strings.Join(e.GPL, " ") != want {
+			t.Errorf("%s has the GPL folders %q, want %q", name, e.GPL, want)
 		}
 	}
 	notice, err := os.ReadFile(filepath.Join("templates", "NOTICE"))

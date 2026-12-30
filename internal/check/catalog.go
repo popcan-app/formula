@@ -29,7 +29,7 @@ var Catalog = []Info{
 	{"TEST-PRESENT", Warning, []string{"TEST-1"}, "add tests beside the code"},
 	{"TEST-FUZZ", Error, []string{"TEST-7", "EXC-4"}, "add func FuzzX(f *testing.F) for each decoder, or set [checks] fuzz = false with the reason in docs/DECISIONS.md"},
 	{"PKG-PRIVATE", Error, []string{"LIC-3"}, "set \"private\": true, drop publishConfig and every publish step"},
-	{"LIC-FILES", Error, []string{"LIC-2"}, "run formula sync for the license texts; set the registry's license in package.json (private: UNLICENSED and no license file); add the Required Notice and Licensor Line of Business lines to NOTICE"},
+	{"LIC-FILES", Error, []string{"LIC-2"}, "run formula sync for the license texts; name every GPL folder in NOTICE and give it a NOTICE of its own; set the registry's license in package.json (private: UNLICENSED and no license file); add the Required Notice and Licensor Line of Business lines to NOTICE"},
 	{"LIC-CLA", Error, []string{"LIC-6"}, "run formula sync and copy the cla job of templates/ci.yml into a workflow"},
 	{"DEP-DIRECTION", Error, []string{"LIC-4"}, "add the dependency to the repository's deps in formula's registry.toml, or remove it"},
 	{"GO-WORK", Error, []string{"STYLE-6"}, "list go.work and go.work.sum in .gitignore; replace local paths with a go.mod require and an uncommitted go.work"},

@@ -33,6 +33,7 @@ formula is the rules repository of popcan-app: the rules text, the registry, tem
 7. **Accessibility (2026-12-19) — done in formula.** Rules v5 (DECISIONS.md 34): the A11Y section and the checks `A11Y-TABINDEX`, `A11Y-OUTLINE`, `A11Y-ALT` and `A11Y-ZOOM`. Every repository follows with `formula sync` and its `siblings.toml` pin; label, popcan and portal replace `outline-none` with `outline-hidden` in the same piece of work.
 8. **Widget module house style (2026-12-20) — done.** Rules v6 (DECISIONS.md 35, 36): STYLE-8 for modules in `widgets/<slug>/`. Synced on 2026-12-20 after the widgets rework landed: popcan, label, agents, translations, contracts and device carry the v6 copy and pin formula `f3744dd` in `siblings.toml`, and the shared formula checkout moved to head. formula itself never reads module trees, so it does not check STYLE-8.
 9. **Less waiting (2026-12-24) — done in formula.** Rules v7 (DECISIONS.md 37): WORK-8 to WORK-11, TEST-12 and TEST-13. Every repository follows with `formula sync` and its `siblings.toml` pin; popcan first splits its CI and speeds up its tests.
+10. **A GPL program beside Apache-2.0 code, for voice (2026-12-30) — done in formula.** Rules v8 (DECISIONS.md 41): the registry field `gpl` and its part of `LIC-FILES`. Every other repository follows with `formula sync` and its `siblings.toml` pin.
 
 ## Next repositories
 

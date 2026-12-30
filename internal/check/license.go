@@ -20,6 +20,7 @@ const (
 	licensePath = "LICENSE"
 	apachePath  = "LICENSES/Apache-2.0.txt"
 	claScript   = "check-cla.sh"
+	gplFolder   = "GPL-3.0-or-later"
 )
 
 var (
@@ -35,6 +36,9 @@ func LicenseFiles(e config.Entry, a Assets) map[string][]byte {
 	if e.License != config.Apache {
 		files[apachePath] = a.Licenses[config.Apache]
 	}
+	for _, folder := range e.GPL {
+		files[folder+"/"+licensePath] = a.Licenses[config.GPL]
+	}
 	return files
 }
 
@@ -45,6 +49,7 @@ func (c *ctx) checkLicense(m manifests) {
 	if c.entry.Public() {
 		c.checkCopies("LIC-FILES", LicenseFiles(*c.entry, c.a))
 		c.checkNotice()
+		c.checkGPLFolders()
 	} else {
 		for _, e := range c.r.Children(".") {
 			if licenseFile.MatchString(e.Path) {
@@ -96,6 +101,25 @@ func (c *ctx) checkNotice() {
 	}
 	for _, problem := range noticeProblems(string(data)) {
 		c.add("LIC-FILES", "NOTICE", problem)
+	}
+}
+
+func (c *ctx) checkGPLFolders() {
+	if len(c.entry.GPL) == 0 {
+		return
+	}
+	notice := ""
+	if c.r.Kind("NOTICE") == repo.File {
+		data, _ := c.read("NOTICE")
+		notice = string(data)
+	}
+	for _, folder := range c.entry.GPL {
+		if c.r.Kind(folder+"/NOTICE") != repo.File {
+			c.add("LIC-FILES", folder+"/NOTICE", "missing: a GPL program names the GPL libraries it links in its own NOTICE")
+		}
+		if notice != "" && !strings.Contains(notice, folder+"/ is a separate program under "+gplFolder) {
+			c.addf("LIC-FILES", "NOTICE", "lacks \"%s/ is a separate program under %s\"", folder, gplFolder)
+		}
 	}
 }
 

@@ -16,6 +16,7 @@ type Entry struct {
 	Stack      string   `toml:"stack"`
 	Visibility string   `toml:"visibility"`
 	License    string   `toml:"license"`
+	GPL        []string `toml:"gpl"`
 	Deps       []string `toml:"deps"`
 	Becomes    string   `toml:"becomes"`
 }
@@ -41,6 +42,8 @@ func (e Entry) HasGo() bool { return e.Stack == "go" || e.Stack == "go+ts" }
 func (e Entry) HasTS() bool { return e.Stack == "ts" || e.Stack == "go+ts" }
 
 func (e Entry) Public() bool { return e.Visibility == "public" }
+
+func (e Entry) HasGPL() bool { return e.License == GPL || len(e.GPL) > 0 }
 
 func (e Entry) PackageLicense() string {
 	switch {
@@ -106,6 +109,16 @@ func (r Registry) validate() error {
 			return fmt.Errorf("registry: %s: license must be one of %s", name, strings.Join(licenses, ", "))
 		case e.Becomes != "" && !ValidName(e.Becomes):
 			return fmt.Errorf("registry: %s: becomes is not a valid name", name)
+		case len(e.GPL) > 0 && e.License != Apache:
+			return fmt.Errorf("registry: %s: gpl folders are only for a public repository under %s", name, Apache)
+		}
+		for i, folder := range e.GPL {
+			switch {
+			case !ValidName(folder):
+				return fmt.Errorf("registry: %s: gpl: %q is not a folder of the root", name, folder)
+			case slices.Contains(e.GPL[:i], folder):
+				return fmt.Errorf("registry: %s: gpl lists %s twice", name, folder)
+			}
 		}
 		seen := map[string]bool{}
 		for _, d := range e.Deps {
@@ -119,8 +132,10 @@ func (r Registry) validate() error {
 				return fmt.Errorf("registry: %s depends on retired %s", name, d)
 			case dep.License == GPL:
 				return fmt.Errorf("registry: %s depends on %s, which is %s and never a dependency", name, d, GPL)
-			case e.License == GPL && dep.License != Apache:
-				return fmt.Errorf("registry: %s is %s and depends on %s, which is not %s", name, GPL, d, Apache)
+			case dep.HasGPL():
+				return fmt.Errorf("registry: %s depends on %s, which holds a GPL program and is never a dependency", name, d)
+			case e.HasGPL() && dep.License != Apache:
+				return fmt.Errorf("registry: %s holds GPL code and depends on %s, which is not %s", name, d, Apache)
 			case seen[d]:
 				return fmt.Errorf("registry: %s lists %s twice", name, d)
 			}

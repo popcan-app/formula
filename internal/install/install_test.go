@@ -15,7 +15,8 @@ func assets(t *testing.T) check.Assets {
 	reg, err := config.ParseRegistry([]byte("[repos.demo]\nstatus = \"active\"\nstack = \"go\"\nvisibility = \"private\"\n" +
 		"[repos.open]\nstatus = \"active\"\nstack = \"go\"\nvisibility = \"public\"\nlicense = \"Apache-2.0\"\n" +
 		"[repos.shield]\nstatus = \"active\"\nstack = \"go\"\nvisibility = \"public\"\nlicense = \"LicenseRef-PolyForm-Shield-1.0.0\"\n" +
-		"[repos.copyleft]\nstatus = \"active\"\nstack = \"android\"\nvisibility = \"public\"\nlicense = \"GPL-3.0-only\"\n"))
+		"[repos.copyleft]\nstatus = \"active\"\nstack = \"android\"\nvisibility = \"public\"\nlicense = \"GPL-3.0-only\"\n" +
+		"[repos.mixed]\nstatus = \"active\"\nstack = \"image\"\nvisibility = \"public\"\nlicense = \"Apache-2.0\"\ngpl = [\"speak\"]\n"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,6 +92,12 @@ func TestMake(t *testing.T) {
 			map[string]string{"formula.toml": "[repo]\nname = \"shield\"\n", "LICENSE": "apache\n", "CLA.md": "agreement\n"},
 			"unchanged CLA.md, create CONTRIBUTING.md, update LICENSE, create LICENSES/Apache-2.0.txt, create docs/RULES.md, create scripts/check-cla.sh",
 			[]string{check.ShieldNotice},
+		},
+		{
+			"public with a gpl folder",
+			map[string]string{"formula.toml": "[repo]\nname = \"mixed\"\n", "speak/LICENSE": "old\n"},
+			"create CLA.md, create CONTRIBUTING.md, create LICENSE, create docs/RULES.md, create scripts/check-cla.sh, update speak/LICENSE",
+			nil,
 		},
 		{
 			"public under gpl",

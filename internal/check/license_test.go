@@ -69,6 +69,11 @@ func TestPublicRepositoryFiles(t *testing.T) {
 	copyleft := base("goodgpl", gpl, "GPL-3.0-only")
 	copyleft["LICENSES/Apache-2.0.txt"] = apache
 	copyleft["NOTICE"] = "goodgpl\n"
+	a.Registry.Repos["mixed"] = config.Entry{Name: "mixed", Status: "active", Stack: "image", Visibility: "public", License: config.Apache, GPL: []string{"speak"}}
+	mixed := base("mixed", apache, "Apache-2.0")
+	mixed["NOTICE"] = "mixed\n\nspeak/ is a separate program under GPL-3.0-or-later.\n"
+	mixed["speak/LICENSE"] = gpl
+	mixed["speak/NOTICE"] = "speak links example-library (GPL-3.0-or-later).\n"
 	tests := []struct {
 		name   string
 		files  map[string]string
@@ -86,6 +91,13 @@ func TestPublicRepositoryFiles(t *testing.T) {
 		{"gpl package says or later", copyleft, map[string]string{"package.json": `{"private": true, "license": "GPL-3.0-or-later"}`}, []string{`license is "GPL-3.0-or-later", want "GPL-3.0-only"`}},
 		{"gpl without the agreement", copyleft, map[string]string{"CLA.md": ""}, []string{"LIC-CLA CLA.md: missing"}},
 		{"gpl text in an apache repository", open, map[string]string{"LICENSE": gpl}, []string{"LIC-FILES LICENSE: differs from the copy embedded in formula"}},
+		{"gpl folder", mixed, nil, nil},
+		{"gpl folder without its license", mixed, map[string]string{"speak/LICENSE": ""}, []string{"LIC-FILES speak/LICENSE: missing"}},
+		{"gpl folder with the apache text", mixed, map[string]string{"speak/LICENSE": apache}, []string{"LIC-FILES speak/LICENSE: differs from the copy embedded in formula"}},
+		{"gpl folder without its notice", mixed, map[string]string{"speak/NOTICE": ""}, []string{"LIC-FILES speak/NOTICE: missing: a GPL program names"}},
+		{"gpl folder the notice hides", mixed, map[string]string{"NOTICE": "mixed\n"}, []string{"LIC-FILES NOTICE: lacks \"speak/ is a separate program under GPL-3.0-or-later\""}},
+		{"gpl folder without any notice", mixed, map[string]string{"NOTICE": ""}, []string{"LIC-FILES NOTICE: missing: an image repository"}},
+		{"gpl text over the whole repository", mixed, map[string]string{"LICENSE": gpl}, []string{"LIC-FILES LICENSE: differs from the copy embedded in formula"}},
 		{"apache with the shield text", open, map[string]string{"LICENSE": shield}, []string{"LIC-FILES LICENSE: differs from the copy embedded in formula"}},
 		{"shield with the apache text", closed, map[string]string{"LICENSE": apache}, []string{"LIC-FILES LICENSE: differs from the copy embedded in formula"}},
 		{"shield with altered terms", closed, map[string]string{"LICENSE": shield + "Any use is allowed.\n"}, []string{"LIC-FILES LICENSE: differs from the copy embedded in formula"}},

@@ -6,6 +6,8 @@
 # visibility: private (no licence file) | public (license names the LICENSE text)
 # license:    Apache-2.0 | LicenseRef-PolyForm-Shield-1.0.0 (not on the SPDX list, hence LicenseRef)
 #             | GPL-3.0-only (only where a GPL library is linked; never in anybody's deps)
+# gpl:        folders of an Apache-2.0 repository that hold a separate program under GPL-3.0-or-later,
+#             because it links a GPL library; such a repository is never in anybody's deps either
 # deps:       sibling repositories this one may depend on (go.mod requires, package.json paths)
 # becomes:    the name a planned move or rename gives the repository
 
@@ -83,4 +85,12 @@ status = "active"
 stack = "android"
 visibility = "public"
 license = "GPL-3.0-only"
+deps = []
+
+[repos.voice]
+status = "active"
+stack = "image"
+visibility = "public"
+license = "Apache-2.0"
+gpl = ["speak"]
 deps = []
