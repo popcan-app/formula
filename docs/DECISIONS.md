@@ -219,3 +219,11 @@ Extends 33. The maintainer approved `popcan-app/voice` as a public repository un
 - **Never a dependency.** No repository lists voice in `deps`. Popcan names the image by digest, the user's machine fetches it, and Popcan talks to it over a socket. Whoever ships the image instead takes on LIC-4's conditions.
 - **No stack for Rust.** No check needs one: voice is an `image` repository, which already asks for `NOTICE`, pinned images and a user other than root.
 - **Rules version.** The wording of LIC-1, LIC-2, LIC-4 and LIC-6 changes, so the version goes to v8 as in 33. The nightly run of the other repositories reads formula at head and fails `RULES-COPY` until each one has run `formula sync`.
+
+## 42. A repository of content (2026-12-30)
+
+`community` joins the registry as planned: packs people share for Popcan, public under Apache-2.0, without dependencies. popcan may depend on it, since it will carry a vendored copy.
+
+- **The stack `content`.** It holds files people write for a program elsewhere and demands no toolchain. Its `package.json` and `go.mod` files are parts of what people contributed, so formula does not read them: `"private": true` and a licence field mean nothing there and would only stop strangers. The program the content is for checks them. Every other check stays, those for unsafe code and symlinks too.
+- **Its template** is a Makefile alone.
+- **The text of the rules stays as it is for now.** AGT-5 lists the stacks as an example of what the registry says. One more word there would make every repository sync at once, so it waits for the next change of the rules (docs/PLAN.md, 11).

@@ -33,13 +33,15 @@ const (
 
 var (
 	statuses     = []string{"active", "planned", "retired"}
-	stacks       = []string{"go", "ts", "go+ts", "image", "android"}
+	stacks       = []string{"go", "ts", "go+ts", "image", "android", "content"}
 	visibilities = []string{"private", "public"}
 	licenses     = []string{Apache, Shield, GPL}
 )
 
 func (e Entry) HasGo() bool { return e.Stack == "go" || e.Stack == "go+ts" }
 func (e Entry) HasTS() bool { return e.Stack == "ts" || e.Stack == "go+ts" }
+
+func (e Entry) Content() bool { return e.Stack == "content" }
 
 func (e Entry) Public() bool { return e.Visibility == "public" }
 

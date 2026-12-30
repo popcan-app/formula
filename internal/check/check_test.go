@@ -68,6 +68,7 @@ func TestRepos(t *testing.T) {
 		{"bad-shield", "badshield", true},
 		{"good-gpl", "goodgpl", false},
 		{"bad-gpl", "badgpl", true},
+		{"content", "content", false},
 		{"invalid", "invalid", true},
 		{"unnamed", "unnamed", false},
 		{"walk", "walk", true},

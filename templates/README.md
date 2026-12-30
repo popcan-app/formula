@@ -13,6 +13,7 @@ Starting points a new repository copies and then owns (docs/RULES.md AGT-6). Rep
 | `Makefile-go` | `Makefile` | Go repositories |
 | `Makefile-ts` | `Makefile` | TypeScript repositories; add `build-storybook` to `check` where Storybook lives |
 | `Makefile-image` | `Makefile` | image repositories |
+| `Makefile-content` | `Makefile` | content repositories, which have no `mise.toml`; add the check of the program the content is for |
 | `mise-go.toml` | `mise.toml` | Go repositories (WORK-2) |
 | `mise-ts.toml` | `mise.toml` | TypeScript repositories (WORK-2) |
 | `mise-image.toml` | `mise.toml` | image repositories (WORK-2) |
@@ -21,7 +22,7 @@ Starting points a new repository copies and then owns (docs/RULES.md AGT-6). Rep
 | `.oxfmtrc.json` | `.oxfmtrc.json` | TypeScript repositories (STYLE-7) |
 | `tsconfig.base.json` | `tsconfig.base.json` | TypeScript repositories; members extend it (STYLE-7) |
 | `bunfig.toml` | `bunfig.toml` | TypeScript repositories (SEC-5) |
-| `ci.yml` | `.github/workflows/ci.yml` | every repository (REL-3, REL-4); a private one drops the `cla` job (LIC-6) |
+| `ci.yml` | `.github/workflows/ci.yml` | every repository (REL-3, REL-4); a private one drops the `cla` job (LIC-6), a content repository the `vuln` and `fuzz` jobs |
 | `image.yml` | `.github/workflows/image.yml` | image repositories (IMG-4, IMG-7, REL-1) |
 
 A repository whose Makefile is copied from these templates runs formula without installing it: `make formula` uses an installed `formula` when there is one, else `mise exec -C ../formula -- go run ./cmd/formula check "$PWD"` from the formula checkout beside it, and fails with a message naming `FORMULA_DIR` when neither exists. `formula sync` writes what is not a template: `docs/RULES.md`, the shared scripts and, in a public repository, `LICENSE`, `CLA.md` and `CONTRIBUTING.md`. In CI, `ci.yml` checks formula out beside the repository at the commit `siblings.toml` pins.

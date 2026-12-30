@@ -53,7 +53,7 @@ func TestLicenses(t *testing.T) {
 	for name, want := range map[string]string{
 		"formula": config.Apache, "contracts": config.Apache, "portal": "",
 		"popcan": config.Shield, "device": config.Shield, "label": config.Shield, "translations": config.Shield,
-		"store": config.GPL, "voice": config.Apache,
+		"store": config.GPL, "voice": config.Apache, "community": config.Apache,
 	} {
 		if got := a.Registry.Repos[name].License; got != want {
 			t.Errorf("%s is licensed %q, want %q", name, got, want)

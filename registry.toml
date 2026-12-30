@@ -3,6 +3,7 @@
 #
 # status:     active | planned | retired
 # stack:      go | ts | go+ts | image | android
+#             | content (files people write for a program elsewhere; no toolchain, no code of its own)
 # visibility: private (no licence file) | public (license names the LICENSE text)
 # license:    Apache-2.0 | LicenseRef-PolyForm-Shield-1.0.0 (not on the SPDX list, hence LicenseRef)
 #             | GPL-3.0-only (only where a GPL library is linked; never in anybody's deps)
@@ -57,7 +58,7 @@ status = "active"
 stack = "go+ts"
 visibility = "public"
 license = "LicenseRef-PolyForm-Shield-1.0.0"
-deps = ["contracts", "device", "label", "translations"]
+deps = ["community", "contracts", "device", "label", "translations"]
 
 [repos.browser]
 status = "active"
@@ -93,4 +94,11 @@ stack = "image"
 visibility = "public"
 license = "Apache-2.0"
 gpl = ["speak"]
+deps = []
+
+[repos.community]
+status = "planned"
+stack = "content"
+visibility = "public"
+license = "Apache-2.0"
 deps = []

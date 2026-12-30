@@ -1,0 +1,15 @@
+# Copy to Makefile in a content repository. It needs bash and git, and Go only to run formula.
+# Add the check of the program the content is for.
+FORMULA_DIR ?= ../formula
+
+.PHONY: check lint formula
+
+check: lint formula
+
+lint:
+	@for f in scripts/*.sh; do bash -n "$$f" || exit 1; done
+
+formula:
+	@if command -v formula >/dev/null 2>&1; then formula check "$(CURDIR)"; \
+	elif [ -f "$(FORMULA_DIR)/cmd/formula/main.go" ]; then mise exec -C "$(FORMULA_DIR)" -- go run ./cmd/formula check "$(CURDIR)"; \
+	else echo "formula: not installed and no checkout at $(FORMULA_DIR); clone popcan-app/formula there or set FORMULA_DIR" >&2; exit 1; fi

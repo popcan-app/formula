@@ -74,6 +74,8 @@ The root has no `Makefile` (or `GNUmakefile`), the Makefile has no `check` targe
 
 ## MOD-MANIFEST (error)
 
+In a repository whose stack is `content` no check reads a `go.mod` or `package.json`: they are parts of what people contributed, and the program the content is for checks them.
+
 A `go.mod` or `package.json` of the tree is a symlink, over 1 MiB, not UTF-8 or malformed; a `package.json` field formula reads has the wrong type (`private` not a boolean, `license` not a string, a dependency map with non-string values, `workspaces` neither a list nor `{"packages": [...]}`); a workspace pattern of the root `package.json` is neither an exact path nor `dir/*`; an exact workspace has no `package.json`. **Fix:** repair the manifest; spell out workspaces formula cannot expand.
 
 ## MOD-DOCS (error)

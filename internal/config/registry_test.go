@@ -41,6 +41,7 @@ func TestParseRegistry(t *testing.T) {
 		{"shield depends on a gpl folder", entry("a", shieldEntry+"deps = [\"b\"]") + entry("b", apacheEntry+"gpl = [\"speak\"]"), "holds a GPL program and is never a dependency"},
 		{"gpl folder depends on shield", entry("a", apacheEntry+"gpl = [\"speak\"]\ndeps = [\"b\"]") + entry("b", shieldEntry), "a holds GPL code and depends on b"},
 		{"unknown license", entry("a", "status = \"active\"\nstack = \"ts\"\nvisibility = \"public\"\nlicense = \"PolyForm-Shield-1.0.0\""), "license must be one of"},
+		{"content", entry("a", strings.Replace(apacheEntry, `"go"`, `"content"`, 1)) + entry("b", shieldEntry+"deps = [\"a\"]"), ""},
 		{"empty", "", "lists no repositories"},
 		{"unknown field", entry("a", okEntry+"tier = \"open\""), "unknown fields"},
 		{"bad status", entry("a", "status = \"done\"\nstack = \"go\"\nvisibility = \"private\""), "status must be"},

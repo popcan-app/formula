@@ -100,6 +100,9 @@ func ParsePackage(data []byte) (Package, error) {
 
 func (c *ctx) checkManifests() manifests {
 	var m manifests
+	if c.entry != nil && c.entry.Content() {
+		return m
+	}
 	for _, e := range c.r.Entries() {
 		base := path.Base(e.Path)
 		if base != "package.json" && base != "go.mod" {
