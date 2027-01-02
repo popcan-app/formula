@@ -96,6 +96,13 @@ license = "Apache-2.0"
 gpl = ["speak"]
 deps = []
 
+[repos.paper]
+status = "active"
+stack = "image"
+visibility = "public"
+license = "Apache-2.0"
+deps = []
+
 [repos.community]
 status = "planned"
 stack = "content"
